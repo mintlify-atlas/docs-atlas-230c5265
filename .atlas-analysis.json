@@ -1,0 +1,98 @@
+{
+  "projectType": "ai-ml",
+  "projectName": "TravelAgent.sx",
+  "projectDescription": "AI-powered travel planning and legal research agents built with Agno and Google Gemini for intelligent itinerary generation and Nigerian legal analysis.",
+  "theme": "palm",
+  "primaryColor": "#2563eb",
+  "lightColor": "#3b82f6",
+  "darkColor": "#1e40af",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Travel Agent",
+            "pages": [
+              "travel-agent/overview",
+              "travel-agent/how-it-works",
+              "travel-agent/agents",
+              "travel-agent/usage"
+            ]
+          },
+          {
+            "group": "Legal Agent",
+            "pages": [
+              "legal-agent/overview",
+              "legal-agent/how-it-works",
+              "legal-agent/agents",
+              "legal-agent/usage"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/api-keys",
+              "guides/configuration",
+              "guides/customization"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core Components",
+            "pages": [
+              "api/travel-agent",
+              "api/travel-planner",
+              "api/legal-scout",
+              "api/legal-examiner",
+              "api/legal-strategist",
+              "api/legal-scribe"
+            ]
+          },
+          {
+            "group": "Instructions",
+            "pages": [
+              "api/travel-instructions",
+              "api/legal-instructions"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Multi-agent AI system for travel planning and legal research",
+    "Google Gemini-powered intelligent content generation",
+    "Web research integration via EXA and Tavily APIs",
+    "Streamlit-based user interfaces",
+    "Day-by-day itinerary generation with budget breakdowns",
+    "Nigerian legal case law research and argument framework development",
+    "Session memory and conversation tracking"
+  ],
+  "publicApiSurface": [
+    "travel_agent.Agent (Travel Agent)",
+    "travel_agent.Agent (Travel Planner)",
+    "legal_agent.Agent (Legal Scout)",
+    "legal_agent.Agent (Legal Examiner)",
+    "legal_agent.Agent (Legal Strategist)",
+    "legal_agent.Agent (Legal Scribe)",
+    "instruct_guide.travel_instruction.agent_instructions",
+    "instruct_guide.travel_instruction.planner_instructions",
+    "instruct_guide.legal_instructions.scout_instructions",
+    "instruct_guide.legal_instructions.examiner_instructions",
+    "instruct_guide.legal_instructions.strategist_instructions",
+    "instruct_guide.legal_instructions.scribe_instructions"
+  ]
+}
