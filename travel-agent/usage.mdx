@@ -1,0 +1,849 @@
+---
+title: Usage Guide
+description: Complete implementation guide with code examples, input parameters, and output formats
+---
+
+## Quick Start
+
+Get started with Travel Agent in three steps:
+
+<Steps>
+  <Step title="Install Dependencies">
+    Install the required packages:
+    ```bash
+    pip install agno streamlit
+    ```
+  </Step>
+  
+  <Step title="Get API Keys">
+    Obtain API keys from:
+    - [Google AI Studio](https://aistudio.google.com/apikey) for Gemini
+    - [EXA Dashboard](https://dashboard.exa.ai/api-keys) for EXA
+  </Step>
+  
+  <Step title="Run the Application">
+    ```bash
+    streamlit run travel_agent.py
+    ```
+  </Step>
+</Steps>
+
+---
+
+## Complete Implementation
+
+### Import Dependencies
+
+<CodeGroup>
+```python Imports
+import streamlit as st
+from textwrap import dedent
+from agno.agent import Agent
+from agno.models.google import Gemini
+from agno.tools.exa import ExaTools
+from instruct_guide.travel_instruction import agent_instructions, planner_instructions
+import logging
+
+logging.basicConfig(level=logging.DEBUG)
+```
+</CodeGroup>
+
+### Configure API Keys
+
+Create a sidebar for users to input their API keys:
+
+<CodeGroup>
+```python Sidebar Configuration
+st.sidebar.header("Configuration")
+google_api_key = st.sidebar.text_input("Enter Gemini API Key", type="password")
+exa_api_key = st.sidebar.text_input("Enter EXA API Key", type="password")
+
+st.sidebar.markdown("-------")
+
+st.sidebar.markdown(
+    """
+    **Get API Keys:**
+    * [Get Google Gemini API Key](https://aistudio.google.com/apikey)
+    * [Get EXA API Key](https://dashboard.exa.ai/api-keys)
+    """
+)
+```
+</CodeGroup>
+
+### Initialize Gemini Model
+
+<CodeGroup>
+```python Model Initialization
+if google_api_key:
+    gemini_model = Gemini(
+        id="gemini-2.5-pro-exp-03-25",
+        api_key=google_api_key
+    )
+else:
+    gemini_model = None
+```
+</CodeGroup>
+
+<Info>
+The `gemini-2.5-pro-exp-03-25` model is used for its advanced reasoning capabilities and comprehensive output generation.
+</Info>
+
+### Create Agent Instructions
+
+Create a file `instruct_guide/travel_instruction.py`:
+
+<CodeGroup>
+```python travel_instruction.py
+from textwrap import dedent
+
+agent_instructions = dedent("""\
+    Approach each travel plan with these steps:
+
+    1. Initial Assessment 🎯
+       - Understand group size and dynamics
+       - Note specific dates and duration
+       - Consider budget constraints
+       - Identify special requirements
+       - Account for seasonal factors
+
+    2. Destination Research 🔍
+       - Use Exa to find current information
+       - Verify operating hours and availability
+       - Check local events and festivals
+       - Research weather patterns
+       - Identify potential challenges
+
+    3. Accommodation Planning 🏨
+       - Select locations near key activities
+       - Consider group size and preferences
+       - Verify amenities and facilities
+       - Include backup options
+       - Check cancellation policies
+
+    4. Activity Curation 🎨
+       - Balance various interests
+       - Include local experiences
+       - Consider travel time between venues
+       - Add flexible backup options
+       - Note booking requirements
+
+    5. Logistics Planning 🚗
+       - Detail transportation options
+       - Include transfer times
+       - Add local transport tips
+       - Consider accessibility
+       - Plan for contingencies
+
+    6. Budget Breakdown 💰
+       - Itemize major expenses
+       - Include estimated costs
+       - Add budget-saving tips
+       - Note potential hidden costs
+       - Suggest money-saving alternatives
+
+    Presentation Style:
+    - Use clear markdown formatting
+    - Present day-by-day itinerary
+    - Include maps when relevant
+    - Add time estimates for activities
+    - Use emojis for better visualization
+    - Highlight must-do activities
+    - Note advance booking requirements
+    - Include local tips and cultural notes""")
+
+planner_instructions = dedent("""\
+    Format the plans in this format:
+
+    # {Destination} Travel Itinerary 🌎
+
+    ## Overview
+    - **Dates**: {dates}
+    - **Group Size**: {size}
+    - **Budget**: {budget}
+    - **Trip Style**: {style}
+
+    ## Accommodation 🏨
+    {Detailed accommodation options with pros and cons}
+
+    ## Daily Itinerary
+
+    ### Day 1
+    {Detailed schedule with times and activities}
+
+    ### Day 2
+    {Detailed schedule with times and activities}
+
+    [Continue for each day...]
+
+    ## Budget Breakdown 💰
+    - Accommodation: {cost}
+    - Activities: {cost}
+    - Transportation: {cost}
+    - Food & Drinks: {cost}
+    - Miscellaneous: {cost}
+
+    ## Important Notes ℹ️
+    {Key information and tips}
+
+    ## Booking Requirements 📋
+    {What needs to be booked in advance}
+
+    ## Local Tips 🗺️
+    {Insider advice and cultural notes}
+
+    ---
+    Created by TravelAgent.sx
+    Last Updated: {current_time}""")
+```
+</CodeGroup>
+
+### Initialize Agents
+
+<CodeGroup>
+```python Agent Initialization
+if gemini_model and exa_api_key:
+    # Travel Agent - Research and discovery
+    travel_agent = Agent(
+        name="Travel Agent",
+        model=gemini_model,
+        tools=[ExaTools(api_key=exa_api_key)],
+        markdown=True,
+        description=dedent("""\
+            You are TravelAgent.sx, an elite travel planning expert with decades of experience! 🌍
+
+            Your expertise encompasses:
+            - Luxury and budget travel planning
+            - Corporate retreat organization
+            - Cultural immersion experiences
+            - Adventure trip coordination
+            - Local cuisine exploration
+            - Transportation logistics
+            - Accommodation selection
+            - Activity curation
+            - Budget optimization
+            - Group travel management"""),
+        instructions=agent_instructions,
+        add_datetime_to_instructions=True,
+        show_tool_calls=True,
+    )
+
+    # Travel Planner - Structure and refinement
+    travel_planner = Agent(
+        name="Travel Planner",
+        description="You are Travel Plan Maestro, a meticulous travel itinerary architect. 🗺️ Your expertise lies in taking initial travel suggestions and transforming them into highly structured, day-by-day itineraries. You excel at adding practical details such as estimated times, transportation options, booking requirements, and local tips to ensure a smooth and well-organized travel experience.",
+        model=gemini_model,
+        instructions=planner_instructions,
+        add_datetime_to_instructions=True,
+        show_tool_calls=True,
+        markdown=True,
+    )
+else:
+    travel_agent = None
+    travel_planner = None
+    st.warning("Please enter both Gemini and EXA API keys in the sidebar to use the planner.")
+```
+</CodeGroup>
+
+### Create User Interface
+
+<CodeGroup>
+```python UI Components
+st.title("Travel-Plannr")
+
+# Input fields
+location = st.text_input("Where would you like to travel?")
+
+duration_options = ["1 day", "2 days", "3 days", "4 days", "5 days", "7 days", "10 days"]
+duration = st.selectbox("How long will your trip be?", duration_options)
+
+budget = st.text_input("What is your budget for this trip?")
+
+# Traveler count
+travelers_option = st.radio("Number of Travelers:", ["Solo Trip", "More than one"])
+
+num_travelers = 1
+if travelers_option == "More than one":
+    num_travelers = st.number_input(
+        "Enter the number of travelers:",
+        min_value=2,
+        step=1
+    )
+```
+</CodeGroup>
+
+### Generate Travel Plan
+
+<CodeGroup>
+```python Plan Generation
+if st.button("Generate Travel Plan"):
+    # Validation
+    if not google_api_key or not exa_api_key:
+        st.warning("Please enter both Gemini and EXA API keys in the sidebar.")
+    elif not location:
+        st.warning("Please enter a location for your trip.")
+    elif not budget:
+        st.warning("Please enter a budget for your trip.")
+    elif travel_agent and travel_planner:
+        with st.spinner(f"Generating a travel plan for {num_travelers} traveler(s) in {location} for {duration}..."):
+            try:
+                # Step 1: Travel Agent generates initial plan
+                query = f"Plan a trip to {location} for {num_travelers} people for {duration}. Please suggest options for places to stay, activities, and transportation with a detailed itinerary."
+                agent_response = travel_agent.run(query)
+                response_content = agent_response.content
+                
+                st.subheader("Initial Travel Plan:")
+                st.markdown(response_content)
+
+                # Step 2: Travel Planner refines the plan
+                st.spinner("Now refining the plan with the travel planner...")
+                planner_response = travel_planner.run(response_content)
+                
+                st.subheader("Refined Travel Plan:")
+                st.markdown(planner_response.content)
+            except Exception as e:
+                st.error(f"An error occurred: {e}")
+    else:
+        st.info("Please provide the API keys to enable travel plan generation.")
+```
+</CodeGroup>
+
+---
+
+## Input Parameters
+
+### Required Parameters
+
+<ParamField path="location" type="string" required>
+  Destination for the trip (city, country, or region)
+  
+  **Example**: `"Paris, France"`, `"Tokyo"`, `"Bali, Indonesia"`
+</ParamField>
+
+<ParamField path="duration" type="string" required>
+  Length of the trip
+  
+  **Options**: `"1 day"`, `"2 days"`, `"3 days"`, `"4 days"`, `"5 days"`, `"7 days"`, `"10 days"`
+</ParamField>
+
+<ParamField path="budget" type="string" required>
+  Total budget for the trip
+  
+  **Example**: `"$2000"`, `"€1500"`, `"Budget-friendly"`, `"Luxury"`
+</ParamField>
+
+<ParamField path="num_travelers" type="integer" required>
+  Number of people traveling
+  
+  **Range**: `1` to any positive integer
+  
+  **Default**: `1` (solo trip)
+</ParamField>
+
+### API Configuration
+
+<ParamField path="google_api_key" type="string" required>
+  Google Gemini API key for AI model access
+  
+  **Get it**: [Google AI Studio](https://aistudio.google.com/apikey)
+</ParamField>
+
+<ParamField path="exa_api_key" type="string" required>
+  EXA API key for web search capabilities
+  
+  **Get it**: [EXA Dashboard](https://dashboard.exa.ai/api-keys)
+</ParamField>
+
+---
+
+## Output Format
+
+The Travel Planner produces a structured markdown document with the following sections:
+
+### Example Output Structure
+
+<CodeGroup>
+```markdown Sample Output
+# Paris, France Travel Itinerary 🌎
+
+## Overview
+- **Dates**: March 15-19, 2026
+- **Group Size**: 2 travelers (couple)
+- **Budget**: $2,500 USD
+- **Trip Style**: Cultural exploration with culinary focus
+
+## Accommodation 🏨
+
+### Option 1: Hotel du Louvre (Recommended)
+- **Location**: 1st Arrondissement, near Louvre Museum
+- **Price**: ~$180/night
+- **Pros**: Central location, historic building, Louvre views
+- **Cons**: Higher price point, busy tourist area
+
+### Option 2: Airbnb in Le Marais
+- **Location**: 3rd Arrondissement, Le Marais district
+- **Price**: ~$120/night
+- **Pros**: Local neighborhood, full kitchen, budget-friendly
+- **Cons**: Smaller space, stairs (no elevator)
+
+## Daily Itinerary
+
+### Day 1 - March 15: Arrival & Montmartre
+**Morning**
+- 10:00 AM: Arrive at CDG Airport
+- 11:30 AM: Transfer to hotel via RER B + Metro (€10.30/person)
+- 1:00 PM: Check-in and lunch at local café
+
+**Afternoon**
+- 3:00 PM: Explore Montmartre neighborhood
+- 4:00 PM: Visit Sacré-Cœur Basilica (Free entry)
+- 5:30 PM: Walk through Place du Tertre
+
+**Evening**
+- 7:30 PM: Dinner at Le Moulin de la Galette (€60 for two)
+- 9:00 PM: Evening stroll to see Moulin Rouge
+
+### Day 2 - March 16: Museums & Seine River
+[Detailed schedule continues...]
+
+## Budget Breakdown 💰
+- **Accommodation**: $720 (4 nights × $180)
+- **Activities**: $250 (museum entries, tours)
+- **Transportation**: $120 (airport transfer, metro passes, local transport)
+- **Food & Drinks**: $600 (dining, cafés, wine)
+- **Miscellaneous**: $310 (souvenirs, tips, contingency)
+- **Total**: $2,500
+
+## Important Notes ℹ️
+- Purchase Paris Museum Pass ($150) for skip-the-line access
+- Many museums closed on Tuesdays
+- Book Eiffel Tower tickets 2 months in advance
+- Pickpockets common in tourist areas - use anti-theft bag
+
+## Booking Requirements 📋
+- ✓ Eiffel Tower summit tickets (book now)
+- ✓ Versailles guided tour (book 2 weeks before)
+- ✓ Restaurant reservations for fine dining
+- ✓ Hotel reservation with free cancellation
+
+## Local Tips 🗺️
+- Say "Bonjour" when entering shops
+- Tip 5-10% in restaurants (service included)
+- Buy Navigo Découverte card for unlimited metro
+- Download Citymapper app for navigation
+- Visit bakeries in the morning for fresh croissants
+
+---
+Created by TravelAgent.sx
+Last Updated: March 3, 2026
+```
+</CodeGroup>
+
+### Accessing Output Programmatically
+
+<CodeGroup>
+```python Accessing Response Content
+# Get Travel Agent response
+agent_response = travel_agent.run(query)
+initial_plan = agent_response.content
+
+# Get Travel Planner response
+planner_response = travel_planner.run(initial_plan)
+final_itinerary = planner_response.content
+
+# Both return markdown-formatted strings
+print(type(final_itinerary))  # <class 'str'>
+```
+</CodeGroup>
+
+---
+
+## Advanced Usage
+
+### Custom Query Format
+
+You can customize the query sent to the Travel Agent:
+
+<CodeGroup>
+```python Custom Queries
+# Basic query
+basic_query = f"Plan a trip to {location} for {num_travelers} people for {duration}."
+
+# Detailed query with preferences
+detailed_query = f"""
+Plan a {duration} trip to {location} for {num_travelers} travelers.
+
+Preferences:
+- Budget: {budget}
+- Interests: Art museums, local cuisine, outdoor activities
+- Pace: Relaxed with free time
+- Accommodation: Boutique hotels or unique stays
+- Dietary: Vegetarian-friendly options
+
+Please include:
+- Day-by-day itinerary
+- Restaurant recommendations
+- Transportation between locations
+- Budget breakdown
+"""
+
+# Family-focused query
+family_query = f"""
+Plan a family-friendly {duration} trip to {location} for {num_travelers} people (2 adults, 2 children ages 8 and 10).
+
+Requirements:
+- Kid-friendly activities
+- Accommodation with family rooms
+- Budget: {budget}
+- Mix of educational and fun activities
+"""
+```
+</CodeGroup>
+
+### Handling Different Trip Types
+
+<Tabs>
+  <Tab title="Budget Travel">
+    <CodeGroup>
+    ```python Budget Trip
+    budget_query = f"""
+    Plan an ultra-budget {duration} backpacking trip to {location} for {num_travelers} travelers.
+    
+    Constraints:
+    - Budget: {budget}
+    - Hostels or budget accommodations only
+    - Free or low-cost activities
+    - Public transportation
+    - Street food and budget restaurants
+    
+    Focus on authentic local experiences over tourist attractions.
+    """
+    ```
+    </CodeGroup>
+  </Tab>
+  
+  <Tab title="Luxury Travel">
+    <CodeGroup>
+    ```python Luxury Trip
+    luxury_query = f"""
+    Plan a luxury {duration} trip to {location} for {num_travelers} travelers.
+    
+    Preferences:
+    - Budget: {budget} (flexible for exceptional experiences)
+    - 5-star hotels or luxury resorts
+    - Private tours and experiences
+    - Fine dining restaurants
+    - Private transfers
+    - Spa and wellness activities
+    
+    Prioritize exclusivity, comfort, and unique experiences.
+    """
+    ```
+    </CodeGroup>
+  </Tab>
+  
+  <Tab title="Adventure Travel">
+    <CodeGroup>
+    ```python Adventure Trip
+    adventure_query = f"""
+    Plan an adventure-focused {duration} trip to {location} for {num_travelers} travelers.
+    
+    Interests:
+    - Hiking and trekking
+    - Water sports (surfing, diving, kayaking)
+    - Wildlife encounters
+    - Camping or eco-lodges
+    - Local guides and tours
+    
+    Budget: {budget}
+    
+    Include safety information and required gear.
+    """
+    ```
+    </CodeGroup>
+  </Tab>
+</Tabs>
+
+### Error Handling
+
+<CodeGroup>
+```python Comprehensive Error Handling
+try:
+    # Generate travel plan
+    agent_response = travel_agent.run(query)
+    planner_response = travel_planner.run(agent_response.content)
+    
+    # Save to file
+    with open(f"{location.replace(' ', '_')}_itinerary.md", "w") as f:
+        f.write(planner_response.content)
+    
+except AttributeError as e:
+    st.error("Agent not properly initialized. Check API keys.")
+    logging.error(f"AttributeError: {e}")
+    
+except Exception as e:
+    st.error(f"An error occurred: {e}")
+    logging.error(f"Unexpected error: {e}", exc_info=True)
+    
+    # Fallback message
+    st.info("Please try again or contact support if the issue persists.")
+```
+</CodeGroup>
+
+### Exporting Results
+
+<CodeGroup>
+```python Save to File
+import os
+from datetime import datetime
+
+def save_itinerary(location, content):
+    """Save itinerary to markdown file"""
+    # Create output directory
+    os.makedirs("itineraries", exist_ok=True)
+    
+    # Generate filename
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    filename = f"itineraries/{location.replace(' ', '_')}_{timestamp}.md"
+    
+    # Save content
+    with open(filename, "w", encoding="utf-8") as f:
+        f.write(content)
+    
+    return filename
+
+# Usage
+if planner_response:
+    filepath = save_itinerary(location, planner_response.content)
+    st.success(f"Itinerary saved to {filepath}")
+    
+    # Provide download button
+    st.download_button(
+        label="Download Itinerary",
+        data=planner_response.content,
+        file_name=f"{location}_itinerary.md",
+        mime="text/markdown"
+    )
+```
+</CodeGroup>
+
+---
+
+## Integration Examples
+
+### Using Without Streamlit
+
+<CodeGroup>
+```python Standalone Script
+from agno.agent import Agent
+from agno.models.google import Gemini
+from agno.tools.exa import ExaTools
+from textwrap import dedent
+import os
+
+# Get API keys from environment
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+EXA_API_KEY = os.getenv("EXA_API_KEY")
+
+# Initialize model
+gemini_model = Gemini(
+    id="gemini-2.5-pro-exp-03-25",
+    api_key=GOOGLE_API_KEY
+)
+
+# Create agents
+travel_agent = Agent(
+    name="Travel Agent",
+    model=gemini_model,
+    tools=[ExaTools(api_key=EXA_API_KEY)],
+    # ... (same configuration as before)
+)
+
+travel_planner = Agent(
+    name="Travel Planner",
+    model=gemini_model,
+    # ... (same configuration as before)
+)
+
+# Generate itinerary
+query = "Plan a 5-day trip to Barcelona for 2 people with a budget of $2000."
+agent_response = travel_agent.run(query)
+planner_response = travel_planner.run(agent_response.content)
+
+print(planner_response.content)
+```
+</CodeGroup>
+
+### FastAPI Integration
+
+<CodeGroup>
+```python FastAPI Endpoint
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from typing import Optional
+
+app = FastAPI()
+
+class TravelRequest(BaseModel):
+    location: str
+    duration: str
+    budget: str
+    num_travelers: int
+    preferences: Optional[str] = None
+
+class TravelResponse(BaseModel):
+    initial_plan: str
+    refined_itinerary: str
+
+@app.post("/generate-itinerary", response_model=TravelResponse)
+async def generate_itinerary(request: TravelRequest):
+    try:
+        # Build query
+        query = f"Plan a trip to {request.location} for {request.num_travelers} people for {request.duration}."
+        if request.preferences:
+            query += f" Preferences: {request.preferences}"
+        
+        # Generate plans
+        agent_response = travel_agent.run(query)
+        planner_response = travel_planner.run(agent_response.content)
+        
+        return TravelResponse(
+            initial_plan=agent_response.content,
+            refined_itinerary=planner_response.content
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Run with: uvicorn main:app --reload
+```
+</CodeGroup>
+
+---
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Input Validation">
+    Always validate user inputs before sending to agents:
+    
+    ```python
+    # Validate location
+    if not location or len(location) < 2:
+        st.warning("Please enter a valid destination")
+    
+    # Validate budget format
+    if budget and not any(char.isdigit() for char in budget):
+        st.warning("Budget should include a number")
+    
+    # Validate traveler count
+    if num_travelers < 1 or num_travelers > 50:
+        st.warning("Please enter a reasonable number of travelers")
+    ```
+  </Accordion>
+  
+  <Accordion title="API Key Security">
+    Never hardcode API keys in your source code:
+    
+    ```python
+    # Use environment variables
+    import os
+    GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+    EXA_API_KEY = os.getenv("EXA_API_KEY")
+    
+    # Or use Streamlit secrets
+    # In .streamlit/secrets.toml:
+    # GOOGLE_API_KEY = "your-key"
+    # EXA_API_KEY = "your-key"
+    
+    google_api_key = st.secrets.get("GOOGLE_API_KEY")
+    exa_api_key = st.secrets.get("EXA_API_KEY")
+    ```
+  </Accordion>
+  
+  <Accordion title="Rate Limiting">
+    Implement rate limiting to avoid API quota issues:
+    
+    ```python
+    import time
+    from functools import wraps
+    
+    def rate_limit(seconds=2):
+        def decorator(func):
+            last_called = [0.0]
+            @wraps(func)
+            def wrapper(*args, **kwargs):
+                elapsed = time.time() - last_called[0]
+                if elapsed < seconds:
+                    time.sleep(seconds - elapsed)
+                result = func(*args, **kwargs)
+                last_called[0] = time.time()
+                return result
+            return wrapper
+        return decorator
+    
+    @rate_limit(seconds=2)
+    def generate_plan(query):
+        return travel_agent.run(query)
+    ```
+  </Accordion>
+  
+  <Accordion title="Caching Results">
+    Cache results for identical queries to save API calls:
+    
+    ```python
+    @st.cache_data(ttl=3600)  # Cache for 1 hour
+    def get_travel_plan(location, duration, num_travelers, budget):
+        query = f"Plan a trip to {location} for {num_travelers} people for {duration}."
+        agent_response = travel_agent.run(query)
+        planner_response = travel_planner.run(agent_response.content)
+        return planner_response.content
+    ```
+  </Accordion>
+</AccordionGroup>
+
+<Warning>
+Always test with various input types and edge cases to ensure robust error handling and user experience.
+</Warning>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Agent returns generic responses">
+    **Cause**: Insufficient detail in the query or instructions
+    
+    **Solution**: Provide more specific queries with preferences, interests, and constraints
+  </Accordion>
+  
+  <Accordion title="EXA tool calls fail">
+    **Cause**: Invalid EXA API key or rate limit exceeded
+    
+    **Solution**: Verify API key is correct and check EXA dashboard for quota limits
+  </Accordion>
+  
+  <Accordion title="Slow response times">
+    **Cause**: Multiple EXA searches and large model generations
+    
+    **Solution**: Normal behavior - expect 1-2 minutes per itinerary. Consider showing progress indicators.
+  </Accordion>
+  
+  <Accordion title="Formatting issues in output">
+    **Cause**: Travel Planner instructions not being followed
+    
+    **Solution**: Ensure `planner_instructions` template is clear and test with different inputs
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={3}>
+  <Card title="Overview" icon="book" href="/travel-agent/overview">
+    Review the architecture and key features
+  </Card>
+  
+  <Card title="How It Works" icon="gear" href="/travel-agent/how-it-works">
+    Understand the workflow and EXA integration
+  </Card>
+  
+  <Card title="Agent Details" icon="robot" href="/travel-agent/agents">
+    Explore agent roles and instructions
+  </Card>
+</CardGroup>

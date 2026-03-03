@@ -1,0 +1,337 @@
+---
+title: 'Configuration Options'
+description: 'Configure model selection, memory, storage, and agent-specific settings'
+---
+
+## Overview
+
+TravelAgent.sx offers various configuration options to customize the behavior of both the Travel and Legal agents. This guide covers all available settings.
+
+## Model Selection
+
+### Gemini Model Variants
+
+Both applications use Google's Gemini models. You can configure which variant to use:
+
+**Travel Agent Configuration:**
+```python
+# From travel_agent.py:28
+gemini_model = Gemini(id="gemini-2.5-pro-exp-03-25", api_key=google_api_key)
+```
+
+**Legal Agent Configuration:**
+```python
+# From legal_agent.py:38, 58, 79, 98, 116
+model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key)
+```
+
+<Note>
+The Travel Agent uses `gemini-2.5-pro-exp-03-25` for enhanced reasoning, while the Legal Agent uses `gemini-2.0-flash` for faster responses across multiple agents.
+</Note>
+
+### Available Gemini Models
+
+<ParamField path="gemini-2.5-pro-exp-03-25" type="string">
+  **Use case:** Complex travel planning requiring deep reasoning
+  
+  **Features:** Enhanced context understanding, better itinerary planning
+  
+  **Used in:** Travel Agent (`travel_agent.py:28`)
+</ParamField>
+
+<ParamField path="gemini-2.0-flash" type="string">
+  **Use case:** Fast legal research with multiple agents
+  
+  **Features:** Quick responses, efficient for multi-agent workflows
+  
+  **Used in:** Legal Agent (all 4 agents)
+</ParamField>
+
+<ParamField path="gemini-2.0-flash" type="string">
+  **Use case:** General purpose (commented out in code)
+  
+  **Features:** Balanced performance and speed
+  
+  **Reference:** `travel_agent.py:122` (commented example)
+</ParamField>
+
+## Memory and Storage Settings
+
+### Legal Agent Memory Configuration
+
+The Legal Agent implements sophisticated memory and storage for session tracking:
+
+```python
+# From legal_agent.py:15
+db_file="tmp/legal_memory.db"
+
+# Memory configuration (legal_agent.py:36-40)
+legal_memory = Memory(
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    db=SqliteMemoryDb(table_name="legal_memory", db_file=db_file),
+)
+
+# Storage configuration (legal_agent.py:42)
+storage = SqliteStorage(table_name="legal_agent_sessions", db_file=db_file)
+```
+
+<Warning>
+Ensure the `tmp/` directory exists and has write permissions for the memory database.
+</Warning>
+
+### Memory Settings Per Agent
+
+All legal agents share the same memory configuration:
+
+```python
+# From legal_agent.py:69-74 (Legal Scout example)
+memory=legal_memory,
+enable_agentic_memory=True,
+enable_user_memories=True,
+storage=storage,
+add_history_to_messages=True,
+num_history_runs=5,
+```
+
+<ParamField path="enable_agentic_memory" type="boolean" default="true">
+  Enables the agent to store and recall information across sessions
+</ParamField>
+
+<ParamField path="enable_user_memories" type="boolean" default="true">
+  Allows tracking user-specific context and preferences
+</ParamField>
+
+<ParamField path="add_history_to_messages" type="boolean" default="true">
+  Includes conversation history in agent context
+</ParamField>
+
+<ParamField path="num_history_runs" type="number" default="5">
+  Number of previous conversation runs to include in context
+</ParamField>
+
+### Viewing User Memories
+
+The Legal Agent displays saved memories for each user session:
+
+```python
+# From legal_agent.py:138-146
+if user_email:
+    st.subheader(f"Memories for {user_email}:")
+    memories = legal_memory.get_user_memories(user_id=user_email)
+    if memories:
+        for i, memory_item in enumerate(memories):
+            with st.expander(f"Memory: {memory_item.memory[:20]}..."): 
+                st.write(memory_item.memory)
+    else:
+        st.info("No memories found for this email address.")
+```
+
+## Session Tracking Setup
+
+### User Email Configuration
+
+The Legal Agent uses email addresses for session tracking:
+
+```python
+# From legal_agent.py:23
+user_email = st.text_input("Enter your Email Address for session tracking:")
+
+# Used when running the agent (legal_agent.py:136)
+response = legal_scribe.run(query, user_id=user_email, stream=False)
+```
+
+<Note>
+Providing an email enables persistent memory across sessions, allowing the agent to remember previous conversations and legal research.
+</Note>
+
+## Court Level Selection
+
+### Legal Agent Court Configuration
+
+Configure which court level to prioritize in legal research:
+
+```python
+# From legal_agent.py:24
+court_level = st.selectbox(
+    "Court Level", 
+    ["Any", "High Court", "Court of Appeal", "Supreme Court"]
+)
+```
+
+**Usage in Instructions:**
+```python
+# From legal_instructions.py:11, 156
+# Referenced in scout_instructions:
+# "...relevant statutes, court level {court_level}..."
+# Referenced in scribe_instructions:
+# "Based on the court level: {court_level} Explore, cite and list..."
+```
+
+<ParamField path="court_level" type="select" default="Any">
+  **Options:** Any, High Court, Court of Appeal, Supreme Court
+  
+  **Purpose:** Filters case law research to specific court hierarchy
+  
+  **Impact:** Affects binding vs. persuasive authority in legal arguments
+</ParamField>
+
+## Agent-Specific Settings
+
+### Travel Agent Settings
+
+```python
+# From travel_agent.py:34-56
+travel_agent = Agent(
+    name="Travel Agent",
+    model=gemini_model,
+    tools=[ExaTools(api_key=exa_api_key)],
+    markdown=True,
+    description=dedent("""Travel agent description..."""),
+    instructions=agent_instructions,
+    add_datetime_to_instructions=True,
+    show_tool_calls=True,
+)
+```
+
+<ParamField path="markdown" type="boolean" default="true">
+  Enables markdown formatting in agent responses
+</ParamField>
+
+<ParamField path="add_datetime_to_instructions" type="boolean" default="true">
+  Adds current date/time to agent context for time-aware planning
+</ParamField>
+
+<ParamField path="show_tool_calls" type="boolean" default="true">
+  Displays tool usage (like web searches) to users
+</ParamField>
+
+### Travel Planner Settings
+
+```python
+# From travel_agent.py:59-67
+travel_planner = Agent(
+    name="Travel Planner",
+    description="Travel Plan Maestro description...",
+    model=gemini_model,
+    instructions=planner_instructions,
+    add_datetime_to_instructions=True,
+    show_tool_calls=True,
+    markdown=True,
+)
+```
+
+<Note>
+The Travel Planner doesn't use tools, focusing on refining the initial plan created by the Travel Agent.
+</Note>
+
+### Legal Agent Team Configuration
+
+The Legal Scribe coordinates a team of specialized agents:
+
+```python
+# From legal_agent.py:113-131
+legal_scribe = Agent(
+    name="Legal Scribe",
+    team=[legal_scout, legal_examiner, legal_strategist],
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    markdown=True,
+    description=dedent("""Legal Scribe description..."""),
+    instructions=scribe_instructions,
+    show_tool_calls=True,
+    memory=legal_memory,
+    enable_agentic_memory=True,
+    enable_user_memories=True,
+    storage=storage,
+    add_history_to_messages=True,
+    num_history_runs=5,
+)
+```
+
+<ParamField path="team" type="array">
+  **Agents:** legal_scout, legal_examiner, legal_strategist
+  
+  **Purpose:** Enables multi-agent collaboration for complex legal research
+  
+  **Flow:** Scout → Examiner → Strategist → Scribe (formatting)
+</ParamField>
+
+## User Input Configuration
+
+### Travel Agent Input Fields
+
+```python
+# From travel_agent.py:75-83
+location = st.text_input("Where would you like to travel?")
+duration_options = ["1 day", "2 days", "3 days", "4 days", "5 days", "7 days", "10 days"]
+duration = st.selectbox("How long will your trip be?", duration_options)
+budget = st.text_input("what is your budget for this trip?")
+travelers_option = st.radio("Number of Travelers:", ["Solo Trip", "More than one"])
+
+num_travelers = 1
+if travelers_option == "More than one":
+    num_travelers = st.number_input("Enter the number of travelers:", min_value=2, step=1)
+```
+
+### Legal Agent Input Configuration
+
+```python
+# From legal_agent.py:48
+query = st.text_area(
+    "Enter your Legal Query:", 
+    height=200,
+    placeholder="My client has been charged with..."
+)
+```
+
+## Database Configuration
+
+### SQLite Database Setup
+
+<Steps>
+  <Step title="Create Database Directory">
+    ```bash
+    mkdir -p tmp
+    ```
+  </Step>
+  
+  <Step title="Configure Database Path">
+    The database file is created automatically at `tmp/legal_memory.db` (`legal_agent.py:15`)
+  </Step>
+  
+  <Step title="Verify Permissions">
+    Ensure the application has write permissions to the `tmp/` directory
+  </Step>
+</Steps>
+
+<Warning>
+The database file contains user memories and session data. Back it up regularly and ensure it's not committed to version control.
+</Warning>
+
+## Advanced Configuration
+
+### Logging Level
+
+Both applications configure Python logging:
+
+```python
+# From travel_agent.py:11
+import logging
+logging.basicConfig(level=logging.DEBUG)
+```
+
+<Note>
+Change `logging.DEBUG` to `logging.INFO` or `logging.WARNING` for production to reduce log verbosity.
+</Note>
+
+### Streaming Responses
+
+Control whether agent responses stream in real-time:
+
+```python
+# From legal_agent.py:136
+response = legal_scribe.run(query, user_id=user_email, stream=False)
+```
+
+<ParamField path="stream" type="boolean" default="false">
+  Set to `true` for real-time streaming responses, `false` for complete responses
+</ParamField>

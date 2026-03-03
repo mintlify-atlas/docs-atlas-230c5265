@@ -1,0 +1,211 @@
+---
+title: 'Travel Agent'
+description: 'Elite travel planning agent with decades of experience in luxury, budget, and adventure travel coordination'
+---
+
+## Overview
+
+The Travel Agent is an AI-powered travel planning expert that specializes in comprehensive trip planning, from initial research to detailed itinerary creation. It leverages the Exa search tool to find current, real-time travel information.
+
+## Initialization
+
+```python
+from agno.agent import Agent
+from agno.models.google import Gemini
+from agno.tools.exa import ExaTools
+from textwrap import dedent
+from instruct_guide.travel_instruction import agent_instructions
+
+travel_agent = Agent(
+    name="Travel Agent",
+    model=gemini_model,
+    tools=[ExaTools(api_key=exa_api_key)],
+    markdown=True,
+    description=dedent("""\
+        You are TravelAgent.sx, an elite travel planning expert with decades of experience! 🌍
+
+        Your expertise encompasses:
+        - Luxury and budget travel planning
+        - Corporate retreat organization
+        - Cultural immersion experiences
+        - Adventure trip coordination
+        - Local cuisine exploration
+        - Transportation logistics
+        - Accommodation selection
+        - Activity curation
+        - Budget optimization
+        - Group travel management"""),
+    instructions=agent_instructions,
+    add_datetime_to_instructions=True,
+    show_tool_calls=True,
+)
+```
+
+## Configuration Parameters
+
+<ParamField path="name" type="str" required>
+  Agent identifier. Default: `"Travel Agent"`
+</ParamField>
+
+<ParamField path="model" type="Gemini" required>
+  The language model used for agent reasoning. Configured with `Gemini(id="gemini-2.5-pro-exp-03-25", api_key=google_api_key)`
+  
+  **Source location:** `travel_agent.py:28`
+</ParamField>
+
+<ParamField path="tools" type="list[ExaTools]" required>
+  Search and research tools available to the agent.
+  
+  - **ExaTools**: Advanced web search for real-time travel information, venue details, and current availability
+  
+  **Source location:** `travel_agent.py:37`
+</ParamField>
+
+<ParamField path="markdown" type="bool" default="True">
+  Enable markdown formatting in agent responses for rich text output
+</ParamField>
+
+<ParamField path="description" type="str" required>
+  Agent persona and expertise description. Defines the agent as an elite travel planning expert with comprehensive capabilities across luxury, budget, corporate, cultural, and adventure travel domains.
+  
+  **Source location:** `travel_agent.py:39-52`
+</ParamField>
+
+<ParamField path="instructions" type="str" required>
+  Detailed workflow instructions imported from `agent_instructions` in `travel_instruction.py`. Covers 6-step planning process and presentation guidelines.
+  
+  **Source location:** `travel_agent.py:53`, defined in `travel_instruction.py:3-56`
+</ParamField>
+
+<ParamField path="add_datetime_to_instructions" type="bool" default="True">
+  Automatically includes current date/time context in agent instructions for time-sensitive travel planning
+</ParamField>
+
+<ParamField path="show_tool_calls" type="bool" default="True">
+  Display tool invocations and search queries for transparency during travel research
+</ParamField>
+
+## Expertise Areas
+
+The Travel Agent specializes in:
+
+- **Luxury and budget travel planning** - Accommodating various budget constraints
+- **Corporate retreat organization** - Team building and business travel coordination
+- **Cultural immersion experiences** - Authentic local experiences and cultural activities
+- **Adventure trip coordination** - Active and outdoor adventure planning
+- **Local cuisine exploration** - Food tours and restaurant recommendations
+- **Transportation logistics** - Multi-modal transport planning and optimization
+- **Accommodation selection** - Hotels, rentals, and unique stays
+- **Activity curation** - Balanced itineraries with diverse activities
+- **Budget optimization** - Cost-effective planning without sacrificing quality
+- **Group travel management** - Coordinating trips for multiple travelers
+
+## Usage Example
+
+```python
+import streamlit as st
+
+# Initialize with API keys
+gemini_model = Gemini(id="gemini-2.5-pro-exp-03-25", api_key=google_api_key)
+
+travel_agent = Agent(
+    name="Travel Agent",
+    model=gemini_model,
+    tools=[ExaTools(api_key=exa_api_key)],
+    markdown=True,
+    description=dedent("""\
+        You are TravelAgent.sx, an elite travel planning expert with decades of experience! 🌍
+        ...
+    """),
+    instructions=agent_instructions,
+    add_datetime_to_instructions=True,
+    show_tool_calls=True,
+)
+
+# Execute travel planning query
+query = f"Plan a trip to {location} for {num_travelers} people for {duration}. Please suggest options for places to stay, activities, and transportation with a detailed itinerary."
+agent_response = travel_agent.run(query)
+
+print(agent_response.content)
+```
+
+## Workflow Process
+
+The Travel Agent follows a systematic 6-step approach:
+
+### 1. Initial Assessment 🎯
+- Understand group size and dynamics
+- Note specific dates and duration
+- Consider budget constraints
+- Identify special requirements
+- Account for seasonal factors
+
+### 2. Destination Research 🔍
+- Use Exa to find current information
+- Verify operating hours and availability
+- Check local events and festivals
+- Research weather patterns
+- Identify potential challenges
+
+### 3. Accommodation Planning 🏨
+- Select locations near key activities
+- Consider group size and preferences
+- Verify amenities and facilities
+- Include backup options
+- Check cancellation policies
+
+### 4. Activity Curation 🎨
+- Balance various interests
+- Include local experiences
+- Consider travel time between venues
+- Add flexible backup options
+- Note booking requirements
+
+### 5. Logistics Planning 🚗
+- Detail transportation options
+- Include transfer times
+- Add local transport tips
+- Consider accessibility
+- Plan for contingencies
+
+### 6. Budget Breakdown 💰
+- Itemize major expenses
+- Include estimated costs
+- Add budget-saving tips
+- Note potential hidden costs
+- Suggest money-saving alternatives
+
+## Response Format
+
+The agent presents travel plans with:
+
+- Clear markdown formatting
+- Day-by-day itinerary structure
+- Maps when relevant
+- Time estimates for activities
+- Emojis for better visualization
+- Highlighted must-do activities
+- Advance booking requirements
+- Local tips and cultural notes
+
+## Integration
+
+The Travel Agent works in tandem with the [Travel Planner](/api/travel-planner) agent:
+
+1. **Travel Agent** generates initial travel suggestions with research
+2. **Travel Planner** refines the plan into structured, detailed itineraries
+
+```python
+# Two-stage planning workflow
+agent_response = travel_agent.run(query)
+response_content = agent_response.content
+
+planner_response = travel_planner.run(response_content)
+final_itinerary = planner_response.content
+```
+
+## Source Reference
+
+**File:** `source/travel_agent.py:34-56`
+
+**Instructions:** `source/instruct_guide/travel_instruction.py:3-56`

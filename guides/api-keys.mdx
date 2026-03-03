@@ -1,0 +1,207 @@
+---
+title: 'API Keys Setup'
+description: 'Learn how to obtain and configure API keys for TravelAgent.sx'
+---
+
+## Overview
+
+TravelAgent.sx requires API keys from different providers to power its AI agents. This guide walks you through obtaining and configuring each required API key.
+
+<Note>
+All API keys are entered securely through the Streamlit sidebar and are never stored permanently. For production use, consider using environment variables.
+</Note>
+
+## Required API Keys
+
+### Google Gemini API Key
+
+The Gemini API powers the core AI models for both the Travel Agent and Legal Agent applications.
+
+<Steps>
+  <Step title="Visit Google AI Studio">
+    Navigate to [Google AI Studio](https://aistudio.google.com/apikey) to create your API key.
+  </Step>
+  
+  <Step title="Generate API Key">
+    Click on "Get API Key" or "Create API Key" button in the Google AI Studio dashboard.
+  </Step>
+  
+  <Step title="Copy Your Key">
+    Copy the generated API key and keep it secure. You'll need this for configuration.
+  </Step>
+</Steps>
+
+<Warning>
+Keep your Gemini API key secure. Never commit it to version control or share it publicly.
+</Warning>
+
+### EXA API Key (Travel Agent)
+
+The EXA API enables real-time web research for finding up-to-date travel information.
+
+<Steps>
+  <Step title="Visit EXA Dashboard">
+    Go to [EXA API Dashboard](https://dashboard.exa.ai/api-keys) to access your API keys.
+  </Step>
+  
+  <Step title="Create Account">
+    Sign up for an EXA account if you don't have one already.
+  </Step>
+  
+  <Step title="Generate API Key">
+    Create a new API key from your dashboard and copy it for use in the application.
+  </Step>
+</Steps>
+
+**Used by:** `travel_agent.py` (line 6, 15, 37)
+
+### Tavily API Key (Legal Agent)
+
+The Tavily API powers the legal research capabilities for finding relevant Nigerian case law and statutes.
+
+<Steps>
+  <Step title="Visit Tavily Home">
+    Navigate to [Tavily Dashboard](https://app.tavily.com/home) to manage your API keys.
+  </Step>
+  
+  <Step title="Sign Up">
+    Create a Tavily account if you haven't already.
+  </Step>
+  
+  <Step title="Get API Key">
+    Access your API key from the dashboard and copy it securely.
+  </Step>
+</Steps>
+
+**Used by:** `legal_agent.py` (line 6, 22, 60)
+
+## Configuration Methods
+
+### Method 1: Streamlit Sidebar (Recommended for Development)
+
+Both applications provide a secure sidebar interface for entering API keys:
+
+**Travel Agent:**
+```python
+# From travel_agent.py:13-15
+google_api_key = st.sidebar.text_input("Enter Gemini API Key", type="password")
+exa_api_key = st.sidebar.text_input("Enter EXA API Key", type="password")
+```
+
+**Legal Agent:**
+```python
+# From legal_agent.py:21-22
+gemini_api_key = st.text_input("Gemini API Key", type="password")
+tavily_api_key = st.text_input("Tavily API Key", type="password")
+```
+
+<Note>
+The `type="password"` parameter ensures your API keys are masked when you type them.
+</Note>
+
+### Method 2: Environment Variables (Recommended for Production)
+
+For production deployments, use environment variables:
+
+<CodeGroup>
+```bash .env
+# Create a .env file in your project root
+YOUR_GEMINI_API_KEY=your_gemini_api_key_here
+YOUR_TAVILY_API_KEY=your_tavily_api_key_here
+```
+
+```python Python
+# The legal_agent.py already supports this (line 21-22)
+import os
+
+gemini_api_key = st.text_input(
+    "Gemini API Key", 
+    type="password", 
+    value=os.environ.get("YOUR_GEMINI_API_KEY")
+)
+tavily_api_key = st.text_input(
+    "Tavily API Key", 
+    type="password", 
+    value=os.environ.get("YOUR_TAVILY_API_KEY")
+)
+```
+
+```bash Shell
+# Export environment variables before running
+export YOUR_GEMINI_API_KEY="your_key_here"
+export YOUR_TAVILY_API_KEY="your_key_here"
+streamlit run legal_agent.py
+```
+</CodeGroup>
+
+## Verification
+
+After entering your API keys, the application will validate them:
+
+**Travel Agent Validation:**
+```python
+# From travel_agent.py:86-87
+if not google_api_key or not exa_api_key:
+    st.warning("Please enter both Gemini and EXA API keys in the sidebar.")
+```
+
+**Legal Agent Validation:**
+```python
+# From legal_agent.py:51-52
+if not gemini_api_key or not tavily_api_key:
+    st.error("Please enter both Gemini and Tavily API keys in the sidebar.")
+```
+
+<Note>
+Both agents must have valid API keys configured before they can generate results.
+</Note>
+
+## Quick Reference
+
+<ParamField path="Google Gemini API" type="string" required>
+  **Where to get:** [Google AI Studio](https://aistudio.google.com/apikey)
+  
+  **Used for:** AI model powering all agents
+  
+  **Environment variable:** `YOUR_GEMINI_API_KEY`
+</ParamField>
+
+<ParamField path="EXA API" type="string" required>
+  **Where to get:** [EXA Dashboard](https://dashboard.exa.ai/api-keys)
+  
+  **Used for:** Travel research and web information
+  
+  **Required by:** Travel Agent only
+</ParamField>
+
+<ParamField path="Tavily API" type="string" required>
+  **Where to get:** [Tavily Home](https://app.tavily.com/home)
+  
+  **Used for:** Legal research and case law
+  
+  **Required by:** Legal Agent only
+  
+  **Environment variable:** `YOUR_TAVILY_API_KEY`
+</ParamField>
+
+## Troubleshooting
+
+### Invalid API Key Error
+
+If you receive an API key error:
+
+1. Verify the key is copied correctly without extra spaces
+2. Check that the key hasn't expired
+3. Ensure you have sufficient quota/credits with the provider
+
+### Keys Not Persisting
+
+API keys entered in the Streamlit sidebar are session-based. To persist them:
+
+- Use environment variables as shown in Method 2
+- Add them to your `.env` file
+- Configure them in your deployment platform settings
+
+<Warning>
+Never commit `.env` files to version control. Add `.env` to your `.gitignore` file.
+</Warning>

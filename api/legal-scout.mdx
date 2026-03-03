@@ -1,0 +1,270 @@
+---
+title: 'Legal Scout'
+description: 'Expert AI legal researcher specializing in locating relevant Nigerian legal resources including case law, statutes, and regulations'
+---
+
+## Overview
+
+Legal Scout is the first agent in the D-Law legal research pipeline. It specializes in efficiently locating relevant Nigerian legal resources through strategic web searches, with a focus on binding Supreme Court and Court of Appeal decisions.
+
+## Initialization
+
+```python
+from agno.agent import Agent
+from agno.models.google import Gemini
+from agno.tools.tavily import TavilyTools
+from agno.memory.v2.db.sqlite import SqliteMemoryDb
+from agno.memory.v2.memory import Memory
+from agno.storage.sqlite import SqliteStorage
+from textwrap import dedent
+from instruct_guide.legal_instructions import scout_instructions
+
+legal_scout = Agent(
+    name="Legal Scout",
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    tools=[TavilyTools(api_key=tavily_api_key)],
+    markdown=True,
+    description=dedent("""\
+        You are Legal Scout, an expert AI legal researcher specializing in efficiently locating relevant Nigerian legal resources.
+        Your primary goal is to find pertinent case law, statutes, and regulations based on user queries related to Nigerian law.
+        You are highly skilled in crafting effective search queries and filtering results for relevance, considering the specified court level.
+    """),
+    instructions=scout_instructions,
+    show_tool_calls=True,
+    memory=legal_memory,
+    enable_agentic_memory=True,
+    enable_user_memories=True,
+    storage=storage,
+    add_history_to_messages=True,
+    num_history_runs=5,
+)
+```
+
+## Configuration Parameters
+
+<ParamField path="name" type="str" required>
+  Agent identifier. Default: `"Legal Scout"`
+</ParamField>
+
+<ParamField path="model" type="Gemini" required>
+  Language model for legal research reasoning. Configured with `Gemini(id="gemini-2.0-flash", api_key=gemini_api_key)`
+  
+  **Source location:** `legal_agent.py:59`
+</ParamField>
+
+<ParamField path="tools" type="list[TavilyTools]" required>
+  Search tools for legal research across the internet.
+  
+  - **TavilyTools**: Advanced web search optimized for legal documents and case law
+  
+  **Source location:** `legal_agent.py:60`
+</ParamField>
+
+<ParamField path="markdown" type="bool" default="True">
+  Enable markdown formatting for structured legal citations and findings
+</ParamField>
+
+<ParamField path="description" type="str" required>
+  Agent persona defining expertise in Nigerian legal research, search query crafting, and court-level filtering.
+  
+  **Source location:** `legal_agent.py:62-66`
+</ParamField>
+
+<ParamField path="instructions" type="str" required>
+  Detailed research workflow imported from `scout_instructions` in `legal_instructions.py`. Defines 5-step strategic search process.
+  
+  **Source location:** `legal_agent.py:67`, defined in `legal_instructions.py:3-24`
+</ParamField>
+
+<ParamField path="show_tool_calls" type="bool" default="True">
+  Display search queries and tool invocations for transparency
+</ParamField>
+
+<ParamField path="memory" type="Memory" required>
+  Shared memory system for tracking conversation history and avoiding redundant searches.
+  
+  Configured with:
+  - Model: `Gemini(id="gemini-2.0-flash")`
+  - Database: `SqliteMemoryDb(table_name="legal_memory", db_file="tmp/legal_memory.db")`
+  
+  **Source location:** `legal_agent.py:69`
+</ParamField>
+
+<ParamField path="enable_agentic_memory" type="bool" default="True">
+  Enable agent to autonomously create and retrieve memories from past research sessions
+</ParamField>
+
+<ParamField path="enable_user_memories" type="bool" default="True">
+  Track user-specific research history for personalized context
+</ParamField>
+
+<ParamField path="storage" type="SqliteStorage" required>
+  Session storage for conversation tracking.
+  
+  Configured with: `SqliteStorage(table_name="legal_agent_sessions", db_file="tmp/legal_memory.db")`
+  
+  **Source location:** `legal_agent.py:72`
+</ParamField>
+
+<ParamField path="add_history_to_messages" type="bool" default="True">
+  Include conversation history in agent context
+</ParamField>
+
+<ParamField path="num_history_runs" type="int" default="5">
+  Number of previous conversation runs to include in context
+</ParamField>
+
+## Research Process
+
+Legal Scout follows a 5-step strategic research workflow:
+
+### 1. Understand the Legal Need
+- Analyze user's request to identify core legal issues
+- Identify relevant statutes and court levels
+- Consider information needed for building legal arguments
+- Review conversation history to avoid redundant searches
+
+### 2. Strategic Information Retrieval
+- Utilize Tavily to conduct thorough internet searches
+- Prioritize binding Supreme Court and Court of Appeal decisions
+- Search for relevant Nigerian case law, statutes, and regulations
+- Filter by specified court level when applicable
+
+### 3. Prioritize Nigerian Law
+- Focus primarily on Nigerian legal sources
+- Note persuasive precedents from other common law jurisdictions only if Nigerian law is silent
+- Clearly indicate non-binding nature of foreign precedents
+
+### 4. Extract Key Contextual Information
+
+For each relevant resource, extract:
+- Full citation (if available)
+- Main legal principles or holdings
+- Specific legal issues or statutes addressed
+- Court level to determine binding authority
+
+### 5. Organize for Analysis
+- Present findings in clear, structured format
+- Make it easy for Legal Examiner to perform subsequent analysis
+- Include context for understanding resource relevance
+
+## Court Level Filtering
+
+Legal Scout considers the specified court level when searching:
+
+- **Supreme Court** - Highest binding authority
+- **Court of Appeal** - Binding on lower courts
+- **High Court** - Persuasive authority
+- **Any** - Searches across all court levels
+
+```python
+court_level = st.selectbox(
+    "Court Level", 
+    ["Any", "High Court", "Court of Appeal", "Supreme Court"]
+)
+
+# Court level is included in instructions context
+# scout_instructions references {court_level} variable
+```
+
+## Usage Example
+
+```python
+import streamlit as st
+from agno.agent import Agent
+from agno.models.google import Gemini
+from agno.tools.tavily import TavilyTools
+
+# Initialize memory and storage
+legal_memory = Memory(
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    db=SqliteMemoryDb(table_name="legal_memory", db_file="tmp/legal_memory.db"),
+)
+
+storage = SqliteStorage(
+    table_name="legal_agent_sessions", 
+    db_file="tmp/legal_memory.db"
+)
+
+# Create Legal Scout agent
+legal_scout = Agent(
+    name="Legal Scout",
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    tools=[TavilyTools(api_key=tavily_api_key)],
+    markdown=True,
+    description=dedent("""\
+        You are Legal Scout, an expert AI legal researcher...
+    """),
+    instructions=scout_instructions,
+    show_tool_calls=True,
+    memory=legal_memory,
+    enable_agentic_memory=True,
+    enable_user_memories=True,
+    storage=storage,
+    add_history_to_messages=True,
+    num_history_runs=5,
+)
+
+# Execute legal research
+query = "Find Nigerian case law on intent in bribery cases"
+response = legal_scout.run(query, user_id=user_email)
+```
+
+## Memory System
+
+Legal Scout uses a sophisticated memory system to:
+
+- **Avoid Redundancy** - Track previously searched topics
+- **Build Context** - Reference earlier findings in session
+- **Personalize Research** - Remember user-specific case types and interests
+- **Cross-Session Learning** - Retain insights across multiple research sessions
+
+```python
+# Memory is shared across all legal agents
+legal_memory = Memory(
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    db=SqliteMemoryDb(table_name="legal_memory", db_file=db_file),
+)
+
+# All agents use the same memory instance
+legal_scout = Agent(..., memory=legal_memory)
+legal_examiner = Agent(..., memory=legal_memory)
+legal_strategist = Agent(..., memory=legal_memory)
+legal_scribe = Agent(..., memory=legal_memory)
+```
+
+## Output Format
+
+Legal Scout provides structured findings with:
+
+- **Full Citations** - Complete case references
+- **Legal Principles** - Core holdings and rules
+- **Issue Identification** - Specific legal questions addressed
+- **Court Level** - Authority and binding nature
+- **Relevance Context** - How findings relate to user query
+
+## Integration with Legal Pipeline
+
+Legal Scout is the first agent in a 4-agent workflow:
+
+1. **Legal Scout** - Locates relevant legal resources
+2. **Legal Examiner** - Analyzes case law in depth
+3. **Legal Strategist** - Develops argument frameworks
+4. **Legal Scribe** - Formats final output
+
+```python
+# Legal Scribe coordinates the entire team
+legal_scribe = Agent(
+    name="Legal Scribe",
+    team=[legal_scout, legal_examiner, legal_strategist],
+    ...
+)
+
+response = legal_scribe.run(query, user_id=user_email)
+```
+
+## Source Reference
+
+**File:** `source/legal_agent.py:57-75`
+
+**Instructions:** `source/instruct_guide/legal_instructions.py:3-24`

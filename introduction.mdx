@@ -1,0 +1,217 @@
+---
+title: Introduction to TravelAgent.sx
+description: AI-powered travel planning and legal research system built with Agno and Google Gemini
+---
+
+# Welcome to TravelAgent.sx
+
+TravelAgent.sx is a comprehensive AI-powered system featuring two specialized applications: an intelligent travel planning assistant and a sophisticated Nigerian legal research platform. Built with the Agno framework and powered by Google Gemini, TravelAgent.sx showcases the power of multi-agent AI systems for complex, real-world tasks.
+
+## What is TravelAgent.sx?
+
+TravelAgent.sx combines two powerful AI applications:
+
+**Travel-Plannr** - An intelligent travel planning system that takes your destination and duration, then generates and refines detailed itineraries, including accommodation suggestions, activities, transportation options, and comprehensive budget breakdowns.
+
+**D-Law** - A Nigerian legal research and argument strategist that helps legal professionals locate relevant case law, analyze precedents, construct persuasive arguments, and format professional legal documents.
+
+<CardGroup cols={2}>
+  <Card title="Intelligent Travel Planning" icon="plane-departure">
+    Multi-agent system that researches, plans, and refines complete travel itineraries with real-time web data using EXA API integration.
+  </Card>
+  
+  <Card title="Legal Research & Strategy" icon="scale-balanced">
+    Advanced legal research platform specializing in Nigerian law, featuring case analysis, argument construction, and professional document formatting.
+  </Card>
+  
+  <Card title="Multi-Agent Orchestration" icon="users">
+    Leverages Agno's agent framework to coordinate specialized AI agents, each handling specific tasks in the workflow.
+  </Card>
+  
+  <Card title="Gemini-Powered Intelligence" icon="brain">
+    Built on Google Gemini 2.0 and 2.5 models for advanced reasoning, research, and content generation capabilities.
+  </Card>
+</CardGroup>
+
+## Travel-Plannr: Your AI Travel Expert
+
+The travel planning system features a sophisticated two-agent workflow:
+
+### Travel Agent
+An elite travel planning expert that generates comprehensive initial travel plans. Built with:
+
+```python
+travel_agent = Agent(
+    name="Travel Agent",
+    model=Gemini(id="gemini-2.5-pro-exp-03-25"),
+    tools=[ExaTools(api_key=exa_api_key)],
+    description="""You are TravelAgent.sx, an elite travel planning expert 
+    with decades of experience!"""
+)
+```
+
+**Capabilities:**
+- Luxury and budget travel planning
+- Corporate retreat organization
+- Cultural immersion experiences
+- Adventure trip coordination
+- Local cuisine exploration
+- Transportation logistics
+- Accommodation selection
+- Budget optimization
+- Group travel management
+
+### Travel Planner
+A meticulous itinerary architect that refines initial plans into detailed, day-by-day schedules:
+
+```python
+travel_planner = Agent(
+    name="Travel Planner",
+    description="""You are Travel Plan Maestro, a meticulous travel 
+    itinerary architect.""",
+    model=Gemini(id="gemini-2.5-pro-exp-03-25")
+)
+```
+
+**Enhancements:**
+- Estimated time allocations for activities
+- Specific transportation details
+- Booking requirements and recommendations
+- Local tips and cultural insights
+- Structured markdown formatting
+
+## D-Law: Nigerian Legal Research Platform
+
+The legal research system employs a four-agent team for comprehensive legal analysis:
+
+### Legal Scout
+Expert legal researcher that efficiently locates relevant Nigerian legal resources using Tavily web search:
+
+```python
+legal_scout = Agent(
+    name="Legal Scout",
+    model=Gemini(id="gemini-2.0-flash"),
+    tools=[TavilyTools(api_key=tavily_api_key)],
+    memory=legal_memory,
+    enable_agentic_memory=True
+)
+```
+
+### Legal Examiner
+In-depth analyst specializing in extracting key information and identifying core legal principles from judgments:
+
+```python
+legal_examiner = Agent(
+    name="Legal Examiner",
+    model=Gemini(id="gemini-2.0-flash"),
+    memory=legal_memory,
+    enable_agentic_memory=True
+)
+```
+
+### Legal Strategist
+Constructs persuasive legal arguments using IRAC methodology (Issue, Rule, Application, Conclusion):
+
+```python
+legal_strategist = Agent(
+    name="Legal Strategist",
+    model=Gemini(id="gemini-2.0-flash"),
+    memory=legal_memory,
+    enable_agentic_memory=True
+)
+```
+
+### Legal Scribe
+Formats research and arguments into professional legal documents with proper citations:
+
+```python
+legal_scribe = Agent(
+    name="Legal Scribe",
+    team=[legal_scout, legal_examiner, legal_strategist],
+    model=Gemini(id="gemini-2.0-flash"),
+    memory=legal_memory
+)
+```
+
+## Key Features
+
+### For Travel Planning
+- **Intuitive Streamlit Interface** - Simple web application for inputting travel preferences
+- **Real-time Web Research** - EXA API integration for up-to-date travel information
+- **Two-Stage Planning** - Initial broad overview refined into detailed itinerary
+- **Comprehensive Budgeting** - Itemized costs with money-saving alternatives
+- **Multi-traveler Support** - Plans for solo trips and groups
+
+### For Legal Research
+- **Nigerian Law Specialization** - Focuses on Supreme Court, Court of Appeal, and High Court decisions
+- **Memory & Session Tracking** - Maintains context across conversations using SQLite
+- **Court Level Filtering** - Prioritizes relevant precedents by court hierarchy
+- **IRAC Argument Framework** - Structured legal reasoning methodology
+- **Citation Formatting** - Professional Nigerian legal citation standards
+- **User Memory System** - Tracks research history by email address
+
+## Technology Stack
+
+<CardGroup cols={3}>
+  <Card title="Agno Framework" icon="robot">
+    Agent orchestration and multi-agent coordination
+  </Card>
+  
+  <Card title="Google Gemini" icon="google">
+    Advanced AI models (2.0 Flash & 2.5 Pro)
+  </Card>
+  
+  <Card title="Streamlit" icon="window">
+    Interactive web interface
+  </Card>
+  
+  <Card title="EXA API" icon="magnifying-glass">
+    Travel research and web data retrieval
+  </Card>
+  
+  <Card title="Tavily API" icon="search">
+    Legal research and case law discovery
+  </Card>
+  
+  <Card title="SQLite" icon="database">
+    Memory and session storage
+  </Card>
+</CardGroup>
+
+## How It Works
+
+### Travel Planning Workflow
+
+1. User enters destination, duration, budget, and number of travelers
+2. **Travel Agent** researches and generates initial comprehensive plan
+3. **Travel Planner** refines the plan into detailed day-by-day itinerary
+4. User receives complete travel guide with all practical details
+
+### Legal Research Workflow
+
+1. User submits legal query with court level preference
+2. **Legal Scout** searches for relevant Nigerian case law and statutes
+3. **Legal Examiner** analyzes cases and extracts key principles
+4. **Legal Strategist** develops argument framework with IRAC methodology
+5. **Legal Scribe** formats professional document with proper citations
+6. System stores conversation in memory for follow-up questions
+
+<Note>
+  Both applications feature persistent memory systems. The legal platform uses SQLite to maintain research history across sessions, enabling contextual follow-up queries.
+</Note>
+
+## Why TravelAgent.sx?
+
+**Multi-Agent Architecture** - Demonstrates how specialized agents can collaborate to solve complex tasks more effectively than single-agent systems.
+
+**Real-World Applications** - Solves actual problems in travel planning and legal research, not just proof-of-concept demonstrations.
+
+**Production-Ready Code** - Built with proper error handling, API key management, and user-friendly interfaces.
+
+**Extensible Design** - Easy to customize agent instructions, add new tools, or expand to other domains.
+
+## Get Started
+
+Ready to start planning your next trip or conducting legal research? Head over to the [Quickstart](/quickstart) guide to get TravelAgent.sx running in minutes.
+
+For detailed installation instructions and environment setup, see the [Installation](/installation) guide.

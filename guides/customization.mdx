@@ -1,0 +1,683 @@
+---
+title: 'Customizing Agents'
+description: 'Learn how to modify agent instructions, descriptions, and add new capabilities'
+---
+
+## Overview
+
+TravelAgent.sx is built with customization in mind. You can modify agent behavior, adjust output formats, add new tools, and create specialized agents for your use case.
+
+## Modifying Agent Instructions
+
+### Travel Agent Instructions
+
+The Travel Agent follows a structured 6-step approach defined in `instruct_guide/travel_instruction.py:3-56`:
+
+```python
+# From travel_instruction.py:3-56
+agent_instructions = dedent("""
+    Approach each travel plan with these steps:
+
+    1. Initial Assessment 🎯
+       - Understand group size and dynamics
+       - Note specific dates and duration
+       - Consider budget constraints
+       - Identify special requirements
+       - Account for seasonal factors
+
+    2. Destination Research 🔍
+       - Use Exa to find current information
+       - Verify operating hours and availability
+       - Check local events and festivals
+       - Research weather patterns
+       - Identify potential challenges
+
+    3. Accommodation Planning 🏨
+       - Select locations near key activities
+       - Consider group size and preferences
+       - Verify amenities and facilities
+       - Include backup options
+       - Check cancellation policies
+
+    4. Activity Curation 🎨
+       - Balance various interests
+       - Include local experiences
+       - Consider travel time between venues
+       - Add flexible backup options
+       - Note booking requirements
+
+    5. Logistics Planning 🚗
+       - Detail transportation options
+       - Include transfer times
+       - Add local transport tips
+       - Consider accessibility
+       - Plan for contingencies
+
+    6. Budget Breakdown 💰
+       - Itemize major expenses
+       - Include estimated costs
+       - Add budget-saving tips
+       - Note potential hidden costs
+       - Suggest money-saving alternatives
+
+    Presentation Style:
+    - Use clear markdown formatting
+    - Present day-by-day itinerary
+    - Include maps when relevant
+    - Add time estimates for activities
+    - Use emojis for better visualization
+    - Highlight must-do activities
+    - Note advance booking requirements
+    - Include local tips and cultural notes
+""")
+```
+
+<Note>
+You can modify these instructions in `instruct_guide/travel_instruction.py` to change how the agent approaches travel planning.
+</Note>
+
+### Travel Planner Output Format
+
+The Travel Planner uses a specific template for formatting itineraries:
+
+```python
+# From travel_instruction.py:59-103
+planner_instructions = dedent("""
+    Format the plans in this format:
+
+    # {Destination} Travel Itinerary 🌎
+
+    ## Overview
+    - **Dates**: {dates}
+    - **Group Size**: {size}
+    - **Budget**: {budget}
+    - **Trip Style**: {style}
+
+    ## Accommodation 🏨
+    {Detailed accommodation options with pros and cons}
+
+    ## Daily Itinerary
+
+    ### Day 1
+    {Detailed schedule with times and activities}
+
+    ### Day 2
+    {Detailed schedule with times and activities}
+
+    [Continue for each day...]
+
+    ## Budget Breakdown 💰
+    - Accommodation: {cost}
+    - Activities: {cost}
+    - Transportation: {cost}
+    - Food & Drinks: {cost}
+    - Miscellaneous: {cost}
+
+    ## Important Notes ℹ️
+    {Key information and tips}
+
+    ## Booking Requirements 📋
+    {What needs to be booked in advance}
+
+    ## Local Tips 🗺️
+    {Insider advice and cultural notes}
+
+    ---
+    Created by TravelAgent.sx
+    Last Updated: {current_time}
+""")
+```
+
+**Customization Example:**
+
+<CodeGroup>
+```python Add Budget Tiers
+# Modify planner_instructions to include budget tiers
+planner_instructions = dedent("""
+    ...
+    ## Budget Breakdown 💰
+    
+    ### Luxury Option
+    - Total: {luxury_cost}
+    
+    ### Mid-Range Option
+    - Total: {midrange_cost}
+    
+    ### Budget Option
+    - Total: {budget_cost}
+    ...
+""")
+```
+
+```python Add Packing List
+# Add a packing list section
+planner_instructions = dedent("""
+    ...
+    ## Packing List 🎒
+    ### Essentials
+    {Essential items based on destination and season}
+    
+    ### Optional
+    {Nice-to-have items}
+    ...
+""")
+```
+</CodeGroup>
+
+### Legal Agent Instructions
+
+The Legal Agent uses specialized instructions for each sub-agent:
+
+**Legal Scout (Research):**
+```python
+# From legal_instructions.py:3-24
+scout_instructions = dedent("""
+    As Legal Scout, your task is to locate relevant Nigerian legal resources...
+    
+    1. Understand the Legal Need: Analyze the user's request...
+    2. Strategic Information Retrieval: Use Tavily to conduct searches...
+    3. Prioritize Nigerian Law: Focus on Nigerian legal sources...
+    4. Extract Key Contextual Information: Citation, principles, issues...
+    5. Organize for Analysis: Present findings in structured format...
+""")
+```
+
+**Legal Examiner (Analysis):**
+```python
+# From legal_instructions.py:27-46
+examiner_instructions = dedent("""
+    As Legal Examiner, analyze legal resources for building arguments...
+    
+    1. Focus on Argument Relevance: Identify key legal principles...
+    2. Extract Key Argument Components: Facts, issues, holdings...
+    3. Identify Binding and Persuasive Elements: Distinguish precedents...
+    4. Note Distinguishing Factors: Elements for case distinction...
+    5. Structure for Strategy: Organize for Legal Strategist...
+""")
+```
+
+**Legal Strategist (Argument Building):**
+```python
+# From legal_instructions.py:49-72
+strategist_instructions = dedent("""
+    As Legal Strategist, develop robust legal argument frameworks...
+    
+    1. Frame the Core Legal Issues: Define key issues...
+    2. Develop Arguments using IRAC: Issue, Rule, Application, Conclusion...
+    3. Anticipate Counter-Arguments and Rebuttals...
+    4. Identify Weaknesses and Mitigation Strategies...
+    5. Formulate Strategic Recommendations...
+    6. Structure for Clarity and Persuasion...
+""")
+```
+
+**Legal Scribe (Formatting):**
+```python
+# From legal_instructions.py:75-160
+scribe_instructions = dedent("""
+    As Legal Scribe, format legal arguments for final output...
+    
+    1. Structure for Legal Professionalism: Organize with clear headings...
+    2. Verify and Format Citations: Complete, accurate citations...
+    3. Enhance Readability: Use formatting for emphasis...
+    4. Compose an Executive Summary: Impactful summary...
+    5. Compile a List of Antecedents: Well-organized case list...
+    6. Review for Legal Accuracy and Coherence...
+    7. Adhere to Markdown: Format using Markdown...
+    8. Users can ask follow-up questions: Track via user_id...
+    9. Answer random legal queries...
+""")
+```
+
+## Adjusting Agent Descriptions
+
+### Travel Agent Description
+
+```python
+# From travel_agent.py:39-52
+description=dedent("""\
+    You are TravelAgent.sx, an elite travel planning expert with decades of experience! 🌍
+
+    Your expertise encompasses:
+    - Luxury and budget travel planning
+    - Corporate retreat organization
+    - Cultural immersion experiences
+    - Adventure trip coordination
+    - Local cuisine exploration
+    - Transportation logistics
+    - Accommodation selection
+    - Activity curation
+    - Budget optimization
+    - Group travel management""")
+```
+
+**Customization Example:**
+
+<CodeGroup>
+```python Specialize for Adventure Travel
+description=dedent("""\
+    You are TravelAgent.sx, an expert adventure travel specialist! 🏔️
+
+    Your expertise encompasses:
+    - Extreme sports and activities
+    - Wilderness expedition planning
+    - Safety and risk assessment
+    - Specialized gear recommendations
+    - Remote destination logistics
+    - Emergency preparation
+    - Physical fitness requirements
+    - Environmental impact minimization""")
+```
+
+```python Focus on Luxury Travel
+description=dedent("""\
+    You are TravelAgent.sx, a luxury travel concierge! ✨
+
+    Your expertise encompasses:
+    - Five-star accommodation curation
+    - Private transportation arrangements
+    - Exclusive experience access
+    - VIP service coordination
+    - Fine dining reservations
+    - Luxury spa and wellness
+    - Personal shopper services
+    - Bespoke itinerary design""")
+```
+</CodeGroup>
+
+### Legal Agent Descriptions
+
+```python
+# From legal_agent.py:62-66 (Legal Scout)
+description=dedent("""\
+    You are Legal Scout, an expert AI legal researcher specializing 
+    in efficiently locating relevant Nigerian legal resources.
+    Your primary goal is to find pertinent case law, statutes, and 
+    regulations based on user queries related to Nigerian law.""")
+```
+
+**Adaptation for Other Jurisdictions:**
+
+```python
+# Example: UK Legal System
+description=dedent("""\
+    You are Legal Scout, an expert AI legal researcher specializing 
+    in efficiently locating relevant UK legal resources.
+    Your primary goal is to find pertinent case law, statutes, and 
+    regulations based on user queries related to English law, 
+    including Common Law and statutory instruments.""")
+```
+
+## Customizing Output Format
+
+### Modify IRAC Structure
+
+The Legal Strategist uses the IRAC method. You can customize this format:
+
+```python
+# From legal_instructions.py:59-64
+# Original IRAC structure:
+# 2. Develop Arguments using IRAC (with Explicit Citations): For each legal issue:
+#     * Issue: State the legal question.
+#     * Rule: State the relevant legal principles...
+#     * Application: Explain how principles apply...
+#     * Conclusion: State the likely conclusion...
+
+# Custom: CREAC format (Conclusion, Rule, Explanation, Application, Conclusion)
+strategist_instructions = dedent("""
+    ...
+    2. Develop Arguments using CREAC: For each legal issue:
+        * Conclusion: Brief statement of your position
+        * Rule: State the relevant legal principles with citations
+        * Explanation: Explain the rule and its development in case law
+        * Application: Apply the rule to the facts of your case
+        * Conclusion: Restate your conclusion with supporting analysis
+    ...
+""")
+```
+
+### Custom Legal Output Template
+
+<CodeGroup>
+```python Brief Format
+scribe_instructions = dedent("""
+    Format the output as a legal brief:
+    
+    # LEGAL BRIEF
+    
+    ## CASE CAPTION
+    [Client Name] v. [Opposing Party]
+    
+    ## STATEMENT OF FACTS
+    {Summarize relevant facts}
+    
+    ## ISSUES PRESENTED
+    1. {First legal issue}
+    2. {Second legal issue}
+    
+    ## ARGUMENT
+    ### Point I: {First issue heading}
+    {IRAC analysis}
+    
+    ### Point II: {Second issue heading}
+    {IRAC analysis}
+    
+    ## CONCLUSION
+    {Relief sought}
+    
+    ## TABLE OF AUTHORITIES
+    {List of cases and statutes}
+""")
+```
+
+```python Memo Format
+scribe_instructions = dedent("""
+    Format the output as a legal memorandum:
+    
+    # LEGAL MEMORANDUM
+    
+    **TO:** {Client Name}
+    **FROM:** Legal AI Team
+    **DATE:** {current_date}
+    **RE:** {Matter description}
+    
+    ## BRIEF ANSWER
+    {2-3 sentence summary}
+    
+    ## FACTS
+    {Detailed fact pattern}
+    
+    ## DISCUSSION
+    {Detailed legal analysis}
+    
+    ## CONCLUSION
+    {Recommendation and next steps}
+""")
+```
+</CodeGroup>
+
+## Adding New Tools
+
+### Available Tool Types
+
+The Agno framework supports various tools:
+
+<CodeGroup>
+```python Web Search (EXA)
+# From travel_agent.py:6, 37
+from agno.tools.exa import ExaTools
+
+travel_agent = Agent(
+    tools=[ExaTools(api_key=exa_api_key)],
+    # ... other config
+)
+```
+
+```python Web Search (Tavily)
+# From legal_agent.py:6, 60
+from agno.tools.tavily import TavilyTools
+
+legal_scout = Agent(
+    tools=[TavilyTools(api_key=tavily_api_key)],
+    # ... other config
+)
+```
+</CodeGroup>
+
+### Adding Custom Tools
+
+Create custom tools for specific functionality:
+
+<Steps>
+  <Step title="Define Tool Function">
+    ```python
+    # custom_tools.py
+    from agno.tools import tool
+    
+    @tool
+    def check_flight_prices(origin: str, destination: str, date: str) -> str:
+        """
+        Check flight prices between two locations.
+        
+        Args:
+            origin: Departure city
+            destination: Arrival city
+            date: Travel date (YYYY-MM-DD)
+        
+        Returns:
+            Flight price information
+        """
+        # Your implementation here
+        return f"Checking flights from {origin} to {destination} on {date}"
+    ```
+  </Step>
+  
+  <Step title="Import and Add to Agent">
+    ```python
+    # travel_agent.py
+    from custom_tools import check_flight_prices
+    
+    travel_agent = Agent(
+        name="Travel Agent",
+        model=gemini_model,
+        tools=[ExaTools(api_key=exa_api_key), check_flight_prices],
+        # ... other config
+    )
+    ```
+  </Step>
+  
+  <Step title="Update Instructions">
+    ```python
+    agent_instructions = dedent("""
+        ...
+        5. Logistics Planning 🚗
+           - Use check_flight_prices tool for flight cost estimates
+           - Detail transportation options
+           - Include transfer times
+        ...
+    """)
+    ```
+  </Step>
+</Steps>
+
+### Tool Examples for Legal Agent
+
+<CodeGroup>
+```python Case Law Database Tool
+@tool
+def search_case_database(citation: str) -> str:
+    """
+    Search internal case law database for full text.
+    
+    Args:
+        citation: Case citation to search
+    
+    Returns:
+        Full case text if found
+    """
+    # Connect to your case law database
+    # Return full text or summary
+    pass
+```
+
+```python Statute Lookup Tool
+@tool
+def lookup_statute(statute_ref: str, jurisdiction: str = "Nigeria") -> str:
+    """
+    Look up statutory provisions.
+    
+    Args:
+        statute_ref: Statute reference (e.g., "Criminal Code Act Section 98")
+        jurisdiction: Legal jurisdiction
+    
+    Returns:
+        Full text of statute
+    """
+    # Query statute database
+    # Return provision text
+    pass
+```
+</CodeGroup>
+
+## Creating Specialized Agents
+
+### Multi-Agent Team Example
+
+Create a team of specialized agents like the Legal Agent does:
+
+```python
+# From legal_agent.py:57-111
+# Step 1: Create specialized agents
+legal_scout = Agent(
+    name="Legal Scout",
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    tools=[TavilyTools(api_key=tavily_api_key)],
+    description="Expert at finding legal resources",
+    instructions=scout_instructions,
+)
+
+legal_examiner = Agent(
+    name="Legal Examiner",
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    description="Expert at analyzing case law",
+    instructions=examiner_instructions,
+)
+
+legal_strategist = Agent(
+    name="Legal Strategist",
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    description="Expert at building legal arguments",
+    instructions=strategist_instructions,
+)
+
+# Step 2: Create coordinator agent
+legal_scribe = Agent(
+    name="Legal Scribe",
+    team=[legal_scout, legal_examiner, legal_strategist],
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    description="Formats and presents legal work",
+    instructions=scribe_instructions,
+)
+```
+
+### Custom Travel Agent Team
+
+<CodeGroup>
+```python Budget Specialist
+budget_specialist = Agent(
+    name="Budget Optimizer",
+    model=gemini_model,
+    description="Expert at finding cost-effective travel options",
+    instructions=dedent("""
+        Analyze the travel plan and optimize for budget:
+        - Find cheaper alternative accommodations
+        - Identify free or low-cost activities
+        - Suggest money-saving travel times
+        - Recommend budget-friendly dining
+        - Calculate total cost breakdowns
+    """),
+)
+```
+
+```python Local Expert
+local_expert = Agent(
+    name="Cultural Guide",
+    model=gemini_model,
+    tools=[ExaTools(api_key=exa_api_key)],
+    description="Expert in local culture and hidden gems",
+    instructions=dedent("""
+        Research and recommend authentic local experiences:
+        - Local festivals and events
+        - Hidden gem restaurants
+        - Cultural etiquette and customs
+        - Off-the-beaten-path attractions
+        - Local transportation tips
+    """),
+)
+```
+
+```python Team Coordinator
+travel_coordinator = Agent(
+    name="Travel Coordinator",
+    team=[travel_agent, budget_specialist, local_expert, travel_planner],
+    model=gemini_model,
+    description="Coordinates travel planning team",
+    instructions=dedent("""
+        Coordinate the team to create comprehensive travel plans:
+        1. Travel Agent generates initial plan
+        2. Local Expert adds cultural insights
+        3. Budget Specialist optimizes costs
+        4. Travel Planner formats final itinerary
+    """),
+)
+```
+</CodeGroup>
+
+## Advanced Customization
+
+### Dynamic Instruction Generation
+
+Generate instructions based on user preferences:
+
+```python
+def get_dynamic_instructions(trip_type: str) -> str:
+    base_instructions = dedent("""
+        Approach each travel plan with these steps:
+        1. Initial Assessment
+    """)
+    
+    if trip_type == "adventure":
+        return base_instructions + dedent("""
+            - Assess physical fitness requirements
+            - Identify safety equipment needed
+            - Research emergency services
+        """)
+    elif trip_type == "luxury":
+        return base_instructions + dedent("""
+            - Identify exclusive experiences
+            - Research high-end accommodations
+            - Arrange private transportation
+        """)
+    else:
+        return base_instructions
+
+# Use in agent creation
+travel_agent = Agent(
+    name="Travel Agent",
+    model=gemini_model,
+    instructions=get_dynamic_instructions(user_trip_type),
+)
+```
+
+### Court-Specific Legal Instructions
+
+```python
+def get_court_specific_instructions(court_level: str) -> str:
+    base = scout_instructions
+    
+    if court_level == "Supreme Court":
+        return base + dedent("""
+            FOCUS: Supreme Court binding precedents only.
+            Prioritize landmark decisions that establish new principles.
+            Note: Supreme Court decisions bind all lower courts.
+        """)
+    elif court_level == "High Court":
+        return base + dedent("""
+            FOCUS: High Court and above.
+            Include Court of Appeal and Supreme Court precedents.
+            High Court decisions are persuasive only.
+        """)
+    else:
+        return base
+
+# From legal_agent.py:24, apply dynamically
+court_level = st.selectbox("Court Level", [...])
+legal_scout = Agent(
+    instructions=get_court_specific_instructions(court_level),
+    # ... other config
+)
+```
+
+<Note>
+Dynamic instructions allow you to create more context-aware and specialized agents without duplicating code.
+</Note>

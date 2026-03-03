@@ -1,0 +1,575 @@
+---
+title: 'Usage Guide'
+description: 'Implementation guide with real code examples, API setup, and configuration'
+---
+
+## Prerequisites
+
+Before using D-Law, you'll need:
+
+<Steps>
+  <Step title="API Keys">
+    Obtain API keys for:
+    - [Google Gemini](https://aistudio.google.com/apikey) - Powers the AI agents
+    - [Tavily](https://app.tavily.com/home) - Enables legal research web search
+  </Step>
+  
+  <Step title="Install Dependencies">
+    ```bash
+    pip install streamlit agno tavily-python
+    ```
+  </Step>
+  
+  <Step title="Environment Setup">
+    Set environment variables (optional):
+    ```bash
+    export YOUR_GEMINI_API_KEY="your-gemini-key"
+    export YOUR_TAVILY_API_KEY="your-tavily-key"
+    ```
+  </Step>
+</Steps>
+
+## Basic Implementation
+
+### 1. Import Required Modules
+
+```python legal_agent.py
+from textwrap import dedent
+import streamlit as st
+from agno.agent import Agent
+from agno.models.google import Gemini
+from agno.tools.tavily import TavilyTools
+from instruct_guide.legal_instructions import *
+import os
+from agno.memory.v2.db.sqlite import SqliteMemoryDb
+from agno.memory.v2.memory import Memory
+from agno.storage.sqlite import SqliteStorage
+```
+
+### 2. Configure Memory and Storage
+
+<CodeGroup>
+```python Memory Setup
+db_file = "tmp/legal_memory.db"
+
+# Initialize memory for agent context persistence
+legal_memory = Memory(
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    db=SqliteMemoryDb(table_name="legal_memory", db_file=db_file),
+)
+
+# Initialize storage for session tracking
+storage = SqliteStorage(table_name="legal_agent_sessions", db_file=db_file)
+```
+</CodeGroup>
+
+<Warning>
+  Ensure the `tmp/` directory exists before running, or update `db_file` to a valid path.
+</Warning>
+
+### 3. Create Agent Team
+
+<Tabs>
+  <Tab title="Legal Scout">
+    ```python
+    legal_scout = Agent(
+        name="Legal Scout",
+        model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+        tools=[TavilyTools(api_key=tavily_api_key)],
+        markdown=True,
+        description=dedent("""\
+            You are Legal Scout, an expert AI legal researcher specializing in 
+            efficiently locating relevant Nigerian legal resources. Your primary 
+            goal is to find pertinent case law, statutes, and regulations based 
+            on user queries related to Nigerian law. You are highly skilled in 
+            crafting effective search queries and filtering results for relevance, 
+            considering the specified court level.
+        """),
+        instructions=scout_instructions,
+        show_tool_calls=True,
+        memory=legal_memory,
+        enable_agentic_memory=True,
+        enable_user_memories=True,
+        storage=storage,
+        add_history_to_messages=True,
+        num_history_runs=5,
+    )
+    ```
+  </Tab>
+  
+  <Tab title="Legal Examiner">
+    ```python
+    legal_examiner = Agent(
+        name="Legal Examiner",
+        model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+        markdown=True,
+        description=dedent("""\
+            You are Legal Examiner, an expert AI legal analyst specializing in 
+            the in-depth examination of Nigerian case law. Your primary goal is 
+            to analyze legal texts, extract key information, and identify the 
+            core legal principles and reasoning within judgments.
+        """),
+        instructions=examiner_instructions,
+        show_tool_calls=True,
+        memory=legal_memory,
+        enable_agentic_memory=True,
+        enable_user_memories=True,
+        storage=storage,
+        add_history_to_messages=True,
+        num_history_runs=5,
+    )
+    ```
+  </Tab>
+  
+  <Tab title="Legal Strategist">
+    ```python
+    legal_strategist = Agent(
+        name="Legal Strategist",
+        model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+        markdown=True,
+        description=dedent("""\
+            You are Legal Strategist, an expert AI legal strategist specializing 
+            in constructing persuasive legal arguments for Nigerian courts. Your 
+            primary goal is to develop argument frameworks based on legal analysis 
+            and precedent.
+        """),
+        instructions=strategist_instructions,
+        show_tool_calls=True,
+        memory=legal_memory,
+        enable_agentic_memory=True,
+        enable_user_memories=True,
+        storage=storage,
+        add_history_to_messages=True,
+        num_history_runs=5,
+    )
+    ```
+  </Tab>
+  
+  <Tab title="Legal Scribe">
+    ```python
+    legal_scribe = Agent(
+        name="Legal Scribe",
+        team=[legal_scout, legal_examiner, legal_strategist],
+        model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+        markdown=True,
+        description=dedent("""\
+            You are Legal Scribe, an expert AI legal writer specializing in 
+            formatting legal research and arguments for clarity and readability. 
+            Your primary goal is to present the findings and arguments generated 
+            by the other agents in a well-structured and user-friendly format.
+        """),
+        instructions=scribe_instructions,
+        show_tool_calls=True,
+        memory=legal_memory,
+        enable_agentic_memory=True,
+        enable_user_memories=True,
+        storage=storage,
+        add_history_to_messages=True,
+        num_history_runs=5,
+    )
+    ```
+  </Tab>
+</Tabs>
+
+### 4. Run Legal Analysis
+
+```python
+# Execute legal research and argument generation
+response = legal_scribe.run(
+    query,
+    user_id=user_email,
+    stream=False
+)
+
+print(response.content)
+```
+
+## Input Format
+
+### Query Structure
+
+Provide detailed legal queries with:
+
+<ParamField path="Legal Issue" type="string" required>
+  The core legal question or problem (e.g., "bribery charge under Section 98")
+</ParamField>
+
+<ParamField path="Factual Context" type="string" required>
+  Relevant facts of the case (e.g., "prosecution's evidence is text messages")
+</ParamField>
+
+<ParamField path="Desired Outcome" type="string" required>
+  What you need (e.g., "argue text messages are insufficient to establish intent")
+</ParamField>
+
+<ParamField path="Specific Focus" type="string">
+  Particular aspects to research (e.g., "circumstantial evidence in bribery cases")
+</ParamField>
+
+<ParamField path="Court Level" type="string">
+  Target court (e.g., "High Court of Lagos State")
+</ParamField>
+
+### Example Query
+
+```text
+My client has been charged with bribery under Section 98 of the Criminal 
+Code Act. The prosecution's main evidence is a series of text messages. 
+I need to argue that these text messages are insufficient to establish 
+the necessary intent for bribery. Please find relevant Nigerian case law 
+on the issue of intent in bribery cases, particularly where the evidence 
+is circumstantial, and provide a potential argument framework I can use 
+in my submission to the High Court of Lagos State.
+```
+
+## Court Level Selection
+
+D-Law supports filtering research by court hierarchy:
+
+<ParamField path="court_level" type="string" default="Any">
+  Filter results by court level:
+  
+  <Expandable title="Court Level Options">
+    <ResponseField name="Any" type="option">
+      Search across all court levels
+    </ResponseField>
+    
+    <ResponseField name="High Court" type="option">
+      Focus on High Court decisions (trial court level)
+    </ResponseField>
+    
+    <ResponseField name="Court of Appeal" type="option">
+      Focus on Court of Appeal decisions (intermediate appellate level)
+    </ResponseField>
+    
+    <ResponseField name="Supreme Court" type="option">
+      Focus on Supreme Court decisions (highest authority, binding on all courts)
+    </ResponseField>
+  </Expandable>
+</ParamField>
+
+### Streamlit Implementation
+
+```python
+court_level = st.selectbox(
+    "Court Level", 
+    ["Any", "High Court", "Court of Appeal", "Supreme Court"]
+)
+```
+
+<Info>
+  The `court_level` variable is passed to agent instructions and influences Legal Scout's search strategy.
+</Info>
+
+## Session Tracking
+
+### User ID System
+
+D-Law tracks user sessions via email addresses for memory persistence:
+
+```python
+user_email = st.text_input("Enter your Email Address for session tracking:")
+
+# Run agent with user_id
+response = legal_scribe.run(query, user_id=user_email, stream=False)
+```
+
+### Retrieving User Memories
+
+Access stored memories for a specific user:
+
+```python
+if user_email:
+    memories = legal_memory.get_user_memories(user_id=user_email)
+    
+    if memories:
+        for i, memory_item in enumerate(memories):
+            print(f"Memory {i+1}: {memory_item.memory}")
+    else:
+        print("No memories found for this email address.")
+```
+
+### Memory Benefits
+
+<CardGroup cols={2}>
+  <Card title="Context Continuity" icon="link">
+    Follow-up questions leverage previous research and analysis
+  </Card>
+  
+  <Card title="Efficiency" icon="bolt">
+    Avoid redundant searches by remembering identified areas of law
+  </Card>
+  
+  <Card title="Personalization" icon="user">
+    Learn user preferences and case-specific context over time
+  </Card>
+  
+  <Card title="Consistency" icon="check">
+    Maintain argument structure and citation style across sessions
+  </Card>
+</CardGroup>
+
+## Complete Streamlit Application
+
+<CodeGroup>
+```python legal_agent.py
+from textwrap import dedent
+import streamlit as st
+from agno.agent import Agent
+from agno.models.google import Gemini
+from agno.tools.tavily import TavilyTools
+from instruct_guide.legal_instructions import *
+import os
+from agno.memory.v2.db.sqlite import SqliteMemoryDb
+from agno.memory.v2.memory import Memory
+from agno.storage.sqlite import SqliteStorage
+
+db_file = "tmp/legal_memory.db"
+
+# Sidebar for API Keys and Settings
+with st.sidebar:
+    st.header("API Keys")
+    gemini_api_key = st.text_input(
+        "Gemini API Key", 
+        type="password", 
+        value=os.environ.get("YOUR_GEMINI_API_KEY")
+    )
+    tavily_api_key = st.text_input(
+        "Tavily API Key", 
+        type="password", 
+        value=os.environ.get("YOUR_TAVILY_API_KEY")
+    )
+    user_email = st.text_input("Enter your Email Address for session tracking:")
+    court_level = st.selectbox(
+        "Court Level", 
+        ["Any", "High Court", "Court of Appeal", "Supreme Court"]
+    )
+    
+st.sidebar.markdown("-------")
+st.sidebar.markdown(
+    """
+    **Get API Keys:**
+    * [Get Google Gemini API Key](https://aistudio.google.com/apikey)
+    * [Get Tavily API Key](https://app.tavily.com/home)
+    """
+)
+
+# Initialize memory and storage
+legal_memory = Memory(
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    db=SqliteMemoryDb(table_name="legal_memory", db_file=db_file),
+)
+
+storage = SqliteStorage(table_name="legal_agent_sessions", db_file=db_file)
+
+# Main Application
+st.title("D-Law: Nigerian Legal Research & Argument Strategist")
+st.subheader("Powered by Agno Agents")
+
+query = st.text_area(
+    "Enter your Legal Query:", 
+    height=200,
+    placeholder="My client has been charged with bribery under Section 98..."
+)
+
+if st.button("Generate Legal Analysis"):
+    if not gemini_api_key or not tavily_api_key:
+        st.error("Please enter both Gemini and Tavily API keys in the sidebar.")
+    elif not query:
+        st.warning("Please enter your legal query.")
+    else:
+        # Initialize Agents
+        legal_scout = Agent(
+            name="Legal Scout",
+            model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+            tools=[TavilyTools(api_key=tavily_api_key)],
+            markdown=True,
+            description=dedent("""\
+                You are Legal Scout, an expert AI legal researcher specializing 
+                in efficiently locating relevant Nigerian legal resources.
+            """),
+            instructions=scout_instructions,
+            show_tool_calls=True,
+            memory=legal_memory,
+            enable_agentic_memory=True,
+            enable_user_memories=True,
+            storage=storage,
+            add_history_to_messages=True,
+            num_history_runs=5,
+        )
+
+        legal_examiner = Agent(
+            name="Legal Examiner",
+            model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+            markdown=True,
+            description=dedent("""\
+                You are Legal Examiner, an expert AI legal analyst specializing 
+                in the in-depth examination of Nigerian case law.
+            """),
+            instructions=examiner_instructions,
+            show_tool_calls=True,
+            memory=legal_memory,
+            enable_agentic_memory=True,
+            enable_user_memories=True,
+            storage=storage,
+            add_history_to_messages=True,
+            num_history_runs=5,
+        )
+
+        legal_strategist = Agent(
+            name="Legal Strategist",
+            model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+            markdown=True,
+            description=dedent("""\
+                You are Legal Strategist, an expert AI legal strategist 
+                specializing in constructing persuasive legal arguments.
+            """),
+            instructions=strategist_instructions,
+            show_tool_calls=True,
+            memory=legal_memory,
+            enable_agentic_memory=True,
+            enable_user_memories=True,
+            storage=storage,
+            add_history_to_messages=True,
+            num_history_runs=5,
+        )
+
+        legal_scribe = Agent(
+            name="Legal Scribe",
+            team=[legal_scout, legal_examiner, legal_strategist],
+            model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+            markdown=True,
+            description=dedent("""\
+                You are Legal Scribe, an expert AI legal writer specializing 
+                in formatting legal research and arguments for clarity.
+            """),
+            instructions=scribe_instructions,
+            show_tool_calls=True,
+            memory=legal_memory,
+            enable_agentic_memory=True,
+            enable_user_memories=True,
+            storage=storage,
+            add_history_to_messages=True,
+            num_history_runs=5,
+        )
+
+        st.subheader("Legal Analysis and Argument:")
+        with st.spinner("Generating analysis..."):
+            response = legal_scribe.run(query, user_id=user_email, stream=False)
+            st.markdown(response.content)
+            
+        if user_email:
+            st.subheader(f"Memories for {user_email}:")
+            memories = legal_memory.get_user_memories(user_id=user_email)
+            if memories:
+                for i, memory_item in enumerate(memories):
+                    with st.expander(f"Memory: {memory_item.memory[:20]}..."): 
+                        st.write(memory_item.memory)
+            else:
+                st.info("No memories found for this email address.")
+        else:
+            st.info("Enter an email address to view memories.")
+```
+</CodeGroup>
+
+## Running the Application
+
+<Steps>
+  <Step title="Save the Code">
+    Save the complete code as `legal_agent.py`
+  </Step>
+  
+  <Step title="Create Instructions File">
+    Create `instruct_guide/legal_instructions.py` with agent instructions from source
+  </Step>
+  
+  <Step title="Launch Streamlit">
+    ```bash
+    streamlit run legal_agent.py
+    ```
+  </Step>
+  
+  <Step title="Configure in Browser">
+    - Enter API keys in sidebar
+    - Provide email for session tracking
+    - Select court level
+    - Enter legal query
+    - Click "Generate Legal Analysis"
+  </Step>
+</Steps>
+
+## Configuration Options
+
+<ParamField path="model" type="string" default="gemini-2.0-flash">
+  Gemini model to use. Options:
+  - `gemini-2.0-flash` - Fast, cost-effective (recommended)
+  - `gemini-1.5-pro` - More capable for complex analysis
+</ParamField>
+
+<ParamField path="show_tool_calls" type="boolean" default="true">
+  Display Tavily search queries and results in the UI
+</ParamField>
+
+<ParamField path="num_history_runs" type="integer" default="5">
+  Number of previous conversation runs to include as context
+</ParamField>
+
+<ParamField path="stream" type="boolean" default="false">
+  Enable streaming responses (set to `true` for real-time output)
+</ParamField>
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Provide Detailed Queries">
+    The more context you provide, the better the research and arguments:
+    - Include specific statutes or sections
+    - Describe key facts of the case
+    - Mention court level and jurisdiction
+    - Specify what kind of argument you need
+  </Accordion>
+  
+  <Accordion title="Use Court Level Filtering">
+    Select the appropriate court level to focus research on relevant precedents:
+    - Supreme Court for binding authority
+    - Court of Appeal for appellate arguments
+    - High Court for trial-level matters
+  </Accordion>
+  
+  <Accordion title="Leverage Session Memory">
+    - Use consistent email addresses for related queries
+    - Ask follow-up questions to build on previous research
+    - Review stored memories to understand what the system has learned
+  </Accordion>
+  
+  <Accordion title="Verify Citations">
+    Always verify case citations and holdings through official sources before using in legal submissions
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+<Warning>
+  **Common Issues:**
+  
+  - **API Key Errors**: Ensure keys are valid and have sufficient quota
+  - **Database Errors**: Verify `tmp/` directory exists or use absolute path for `db_file`
+  - **Memory Not Persisting**: Confirm `user_email` is consistent across sessions
+  - **No Results Found**: Try broader queries or change court level to "Any"
+</Warning>
+
+## Next Steps
+
+<CardGroup cols={3}>
+  <Card title="Overview" icon="book" href="/legal-agent/overview">
+    Return to D-Law overview
+  </Card>
+  
+  <Card title="Architecture" icon="sitemap" href="/legal-agent/how-it-works">
+    Learn about the team architecture
+  </Card>
+  
+  <Card title="Agent Details" icon="users" href="/legal-agent/agents">
+    Explore individual agent roles
+  </Card>
+</CardGroup>

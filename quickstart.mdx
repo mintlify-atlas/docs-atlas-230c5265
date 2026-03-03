@@ -1,80 +1,336 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart Guide
+description: Get TravelAgent.sx running in minutes with this step-by-step guide
 ---
 
-## Get started in three steps
+# Quickstart Guide
 
-Get your documentation site running locally and make your first customization.
+Get TravelAgent.sx up and running in just a few minutes. This guide will walk you through installation, API key setup, and your first usage of both the travel planning and legal research applications.
 
-### Step 1: Set up your local environment
+## Prerequisites
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+Before you begin, ensure you have:
+
+- **Python 3.9 or higher** installed on your system
+- **pip** package manager
+- Active internet connection for API access
+
+## Installation
+
+<Steps>
+  <Step title="Clone the Repository">
+    First, clone the TravelAgent.sx repository to your local machine:
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    ```bash
+    git clone https://github.com/yourusername/travelagent-sx.git
+    cd travelagent-sx
+    ```
+  </Step>
+
+  <Step title="Install Dependencies">
+    Install all required Python packages using pip:
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+    ```bash
+    pip install -r requirements.txt
+    ```
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    This will install:
+    - `agno==1.3.5` - Agent orchestration framework
+    - `streamlit==1.44.1` - Web interface
+    - `google-genai==1.11.0` - Google Gemini integration
+    - `exa-py==1.12.1` - Travel research API
+    - `tavily-python==0.6.0` - Legal research API
+    - And other supporting libraries
+  </Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+  <Step title="Obtain API Keys">
+    You'll need API keys from three services:
+    
+    **Google Gemini API Key** (Required for both apps)
+    - Visit [Google AI Studio](https://aistudio.google.com/apikey)
+    - Sign in with your Google account
+    - Click "Create API Key"
+    - Copy your key
+    
+    **EXA API Key** (For travel planning)
+    - Go to [EXA Dashboard](https://dashboard.exa.ai/api-keys)
+    - Create an account or sign in
+    - Generate your API key
+    - Copy the key
+    
+    **Tavily API Key** (For legal research)
+    - Visit [Tavily Home](https://app.tavily.com/home)
+    - Sign up or log in
+    - Navigate to API keys section
+    - Generate and copy your key
+    
+    <Note>
+      Keep your API keys secure and never commit them to version control. The Streamlit apps allow you to enter keys directly in the sidebar interface.
+    </Note>
+  </Step>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+  <Step title="Run the Application">
+    Choose which application you want to run:
+    
+    **For Travel Planning:**
+    ```bash
+    streamlit run travel_agent.py
+    ```
+    
+    **For Legal Research:**
+    ```bash
+    streamlit run legal_agent.py
+    ```
+    
+    Your browser should automatically open to `http://localhost:8501`. If not, navigate there manually.
+  </Step>
+</Steps>
 
-### Step 3: Go live
+## Your First Travel Plan
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+Let's create your first AI-generated travel itinerary:
 
-## Next steps
+<Steps>
+  <Step title="Enter API Keys">
+    In the Streamlit sidebar, enter your API keys:
+    - **Gemini API Key** - Paste your Google Gemini key
+    - **EXA API Key** - Paste your EXA key
+    
+    ```python
+    # The app initializes agents when keys are provided:
+    gemini_model = Gemini(id="gemini-2.5-pro-exp-03-25", api_key=google_api_key)
+    
+    travel_agent = Agent(
+        name="Travel Agent",
+        model=gemini_model,
+        tools=[ExaTools(api_key=exa_api_key)]
+    )
+    ```
+  </Step>
 
-Now that you have your docs running, explore these key features:
+  <Step title="Configure Your Trip">
+    Fill in the travel planning form:
+    - **Destination**: e.g., "Paris, France" or "Tokyo, Japan"
+    - **Duration**: Select from 1 to 10 days
+    - **Budget**: e.g., "$3000" or "€2500"
+    - **Number of Travelers**: Choose solo or specify group size
+  </Step>
 
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+  <Step title="Generate Your Plan">
+    Click the **"Generate Travel Plan"** button. The system will:
+    
+    1. Travel Agent generates initial comprehensive plan:
+    ```python
+    query = f"""Plan a trip to {location} for {num_travelers} people 
+    for {duration}. Please suggest options for places to stay, 
+    activities, and transportation with a detailed itinerary."""
+    
+    agent_response = travel_agent.run(query)
+    ```
+    
+    2. Travel Planner refines into detailed itinerary:
+    ```python
+    planner_response = travel_planner.run(response_content)
+    ```
+    
+    You'll see two sections:
+    - **Initial Travel Plan** - Broad overview with options
+    - **Refined Travel Plan** - Day-by-day detailed itinerary
+  </Step>
+</Steps>
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  The travel planning process typically takes 30-60 seconds as agents research current information and generate detailed plans.
 </Note>
+
+## Your First Legal Research Query
+
+Let's conduct a Nigerian legal research query:
+
+<Steps>
+  <Step title="Configure Legal Research">
+    In the sidebar, enter:
+    - **Gemini API Key** - Your Google Gemini key
+    - **Tavily API Key** - Your Tavily key
+    - **Email Address** - For session tracking (optional but recommended)
+    - **Court Level** - Select: Any, High Court, Court of Appeal, or Supreme Court
+  </Step>
+
+  <Step title="Submit Legal Query">
+    Enter a legal query in the text area. For example:
+    
+    ```text
+    My client has been charged with bribery under Section 98 of the 
+    Criminal Code Act. The prosecution's main evidence is a series of 
+    text messages. I need to argue that these text messages are 
+    insufficient to establish the necessary intent for bribery. 
+    Please find relevant Nigerian case law on the issue of intent in 
+    bribery cases, particularly where the evidence is circumstantial.
+    ```
+  </Step>
+
+  <Step title="Generate Legal Analysis">
+    Click **"Generate Legal Analysis"**. The multi-agent system will:
+    
+    1. **Legal Scout** searches for relevant cases:
+    ```python
+    legal_scout = Agent(
+        name="Legal Scout",
+        tools=[TavilyTools(api_key=tavily_api_key)],
+        memory=legal_memory
+    )
+    ```
+    
+    2. **Legal Examiner** analyzes precedents
+    3. **Legal Strategist** builds argument framework using IRAC
+    4. **Legal Scribe** formats professional document
+    
+    The complete workflow:
+    ```python
+    response = legal_scribe.run(
+        query, 
+        user_id=user_email, 
+        stream=False
+    )
+    ```
+  </Step>
+
+  <Step title="Review Results">
+    You'll receive:
+    - Executive summary of findings
+    - IRAC-formatted legal arguments
+    - Relevant case citations with proper formatting
+    - Counter-argument anticipation and rebuttals
+    - Strategic recommendations
+    - List of at least 7 relevant antecedents
+    
+    <Note>
+      If you provided an email address, your research history is saved and you can ask follow-up questions in future sessions.
+    </Note>
+  </Step>
+</Steps>
+
+## Example Travel Output
+
+Here's what you can expect from the travel planner:
+
+```markdown
+# Tokyo Travel Itinerary 🌎
+
+## Overview
+- **Dates**: March 15-19, 2026
+- **Group Size**: 2 travelers
+- **Budget**: $3,500
+- **Trip Style**: Cultural immersion with modern experiences
+
+## Accommodation 🏨
+**Recommended**: Hotel Gracery Shinjuku
+- **Location**: Central Shinjuku, near public transport
+- **Cost**: ~$150/night
+- **Pros**: Godzilla head view, convenient location
+
+## Daily Itinerary
+
+### Day 1: Arrival & Shibuya Exploration
+- **9:00 AM** - Arrive at Narita Airport
+- **11:00 AM** - NEX train to Shinjuku (¥3,250)
+- **1:00 PM** - Check-in and lunch at hotel
+- **3:00 PM** - Shibuya Crossing and shopping
+- **6:00 PM** - Dinner at Ichiran Ramen (¥1,000)
+
+[...continues with detailed daily plans]
+
+## Budget Breakdown 💰
+- Accommodation: $750
+- Activities: $400
+- Transportation: $200
+- Food & Drinks: $600
+- Miscellaneous: $150
+
+## Important Notes ℹ️
+- Purchase JR Pass before arrival for transportation savings
+- Download Google Translate and Maps offline
+- Cash is still preferred at many establishments
+```
+
+## Example Legal Output
+
+Typical legal research results include:
+
+```markdown
+# Legal Research & Argument Strategy: Intent in Bribery Cases
+
+## Executive Summary
+Based on binding Supreme Court precedent, text messages alone may be 
+insufficient to establish the specific intent required for bribery 
+under Section 98 of the Criminal Code Act...
+
+## Argument 1: Burden of Proof for Intent
+
+### Rule
+The established legal principle is that the prosecution must prove 
+intent beyond reasonable doubt. This was clearly articulated in 
+*Onagoruwa v. The State* (1991) 5 NWLR (Pt. 191) 172...
+
+### Application to Facts
+Applying this principle, the text messages presented by the prosecution 
+merely show communication, not the specific corrupt intent required...
+
+### Counter-Arguments & Rebuttals
+[Detailed analysis]
+
+## Antecedents
+1. *Onagoruwa v. The State* (1991) 5 NWLR (Pt. 191) 172 - Supreme Court
+2. [Additional cases with full citations]
+```
+
+## Tips for Best Results
+
+<CardGroup cols={2}>
+  <Card title="Be Specific" icon="bullseye">
+    Provide detailed information in your queries. For travel: specific interests, dietary restrictions, mobility needs. For legal: specific facts, statutes, and desired outcomes.
+  </Card>
+  
+  <Card title="Use Follow-ups" icon="comments">
+    The legal research system remembers your conversation. Ask follow-up questions to refine arguments or explore alternative strategies.
+  </Card>
+  
+  <Card title="Verify API Keys" icon="key">
+    If you encounter errors, first verify your API keys are valid and have sufficient quota/credits.
+  </Card>
+  
+  <Card title="Budget Accurately" icon="dollar-sign">
+    For travel planning, provide realistic budgets to get practical suggestions rather than theoretical options.
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+<Warning>
+  **Common Issues:**
+  
+  - **"Please enter API keys"** - Ensure all required keys are entered in the sidebar
+  - **Timeout errors** - Complex queries may take longer; try refreshing and simplifying
+  - **Memory errors (legal app)** - The SQLite database is created automatically at `tmp/legal_memory.db`
+  - **Import errors** - Run `pip install -r requirements.txt` again to ensure all dependencies are installed
+</Warning>
+
+## What's Next?
+
+Now that you've run your first queries:
+
+- **Explore the codebase** - Check out `travel_agent.py` and `legal_agent.py` to understand the agent configurations
+- **Customize instructions** - Modify agent instructions in `instruct_guide/` to match your specific needs
+- **Review the architecture** - See the [Installation](/installation) guide for detailed component information
+- **Deploy your app** - Consider deploying to Streamlit Cloud or your own server
+
+## Need Help?
+
+If you encounter issues:
+
+1. Check the terminal output for detailed error messages
+2. Verify all dependencies are installed: `pip list | grep -E "agno|streamlit|google-genai|exa-py|tavily"`
+3. Review the source code in `travel_agent.py:14-56` for Travel Agent configuration
+4. Review `legal_agent.py:57-131` for Legal Agent team setup
+
+You're now ready to explore the full power of TravelAgent.sx! Happy planning and researching!

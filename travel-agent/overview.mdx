@@ -1,0 +1,155 @@
+---
+title: Travel Agent Overview
+description: An intelligent two-agent system for automated travel planning powered by Gemini and EXA
+---
+
+## What is Travel Agent?
+
+Travel Agent is an AI-powered travel planning system that uses a two-agent architecture to create comprehensive, personalized travel itineraries. Built on the Agno framework, it combines the power of Google's Gemini AI with EXA's real-time web search capabilities to deliver up-to-date, detailed travel plans.
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Two-Agent System" icon="users">
+    Combines a research-focused Travel Agent with a detail-oriented Travel Planner for comprehensive itineraries
+  </Card>
+  
+  <Card title="Real-Time Research" icon="magnifying-glass">
+    Uses EXA API to fetch current information about destinations, activities, and local events
+  </Card>
+  
+  <Card title="Customizable Plans" icon="sliders">
+    Adapts to group size, duration, budget, and travel preferences
+  </Card>
+  
+  <Card title="Structured Output" icon="list-check">
+    Delivers well-formatted, day-by-day itineraries with budget breakdowns and booking requirements
+  </Card>
+</CardGroup>
+
+## Use Cases
+
+### Personal Travel Planning
+- Solo trips and family vacations
+- Budget-conscious backpacking adventures
+- Luxury getaways
+- Cultural immersion experiences
+
+### Business Travel
+- Corporate retreat organization
+- Team building trips
+- Conference attendance planning
+- Client entertainment itineraries
+
+### Special Events
+- Destination weddings
+- Group celebrations
+- Adventure expeditions
+- Festival and event attendance
+
+## Architecture Overview
+
+The Travel Agent system uses a sequential two-agent workflow:
+
+```mermaid
+flowchart LR
+    A[User Input] --> B[Travel Agent]
+    B --> C[EXA Search]
+    C --> B
+    B --> D[Initial Plan]
+    D --> E[Travel Planner]
+    E --> F[Refined Itinerary]
+```
+
+<Steps>
+  <Step title="User Input Collection">
+    The Streamlit interface collects destination, duration, budget, and traveler count
+  </Step>
+  
+  <Step title="Travel Agent Research">
+    The Travel Agent uses EXA tools to research destinations, accommodations, activities, and logistics
+  </Step>
+  
+  <Step title="Initial Plan Generation">
+    Travel Agent creates a comprehensive plan covering all aspects of the trip
+  </Step>
+  
+  <Step title="Plan Refinement">
+    The Travel Planner transforms the initial plan into a structured, day-by-day itinerary with detailed timing and logistics
+  </Step>
+</Steps>
+
+## Technology Stack
+
+<CodeGroup>
+```python Framework
+from agno.agent import Agent
+from agno.models.google import Gemini
+from agno.tools.exa import ExaTools
+```
+
+```python UI
+import streamlit as st
+```
+</CodeGroup>
+
+**Core Components:**
+- **Agno Framework**: Agent orchestration and management
+- **Google Gemini**: `gemini-2.5-pro-exp-03-25` model for reasoning and content generation
+- **EXA API**: Real-time web search and information retrieval
+- **Streamlit**: Interactive web interface
+
+## Key Capabilities
+
+### Travel Agent Expertise
+- Luxury and budget travel planning
+- Corporate retreat organization
+- Cultural immersion experiences
+- Adventure trip coordination
+- Local cuisine exploration
+- Transportation logistics
+- Accommodation selection
+- Activity curation
+- Budget optimization
+- Group travel management
+
+### Travel Planner Expertise
+- Structured itinerary architecture
+- Day-by-day scheduling
+- Time estimation for activities
+- Transportation options planning
+- Booking requirement identification
+- Local tips and cultural notes
+- Budget breakdown formatting
+
+<Note>
+The system requires both a Google Gemini API key and an EXA API key to function. Users can obtain these from [Google AI Studio](https://aistudio.google.com/apikey) and [EXA Dashboard](https://dashboard.exa.ai/api-keys).
+</Note>
+
+## Output Format
+
+The final travel plan includes:
+
+- **Overview**: Trip dates, group size, budget, and style
+- **Accommodation Options**: Detailed recommendations with pros/cons
+- **Daily Itinerary**: Hour-by-hour schedules for each day
+- **Budget Breakdown**: Itemized costs for all major expenses
+- **Important Notes**: Key information and safety tips
+- **Booking Requirements**: What to book in advance
+- **Local Tips**: Insider advice and cultural insights
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="How It Works" icon="gear" href="/travel-agent/how-it-works">
+    Learn about the two-agent workflow and EXA integration
+  </Card>
+  
+  <Card title="Agent Details" icon="robot" href="/travel-agent/agents">
+    Explore both agents' roles and instructions
+  </Card>
+  
+  <Card title="Usage Guide" icon="code" href="/travel-agent/usage">
+    Get started with implementation and code examples
+  </Card>
+</CardGroup>

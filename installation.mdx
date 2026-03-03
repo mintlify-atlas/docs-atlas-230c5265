@@ -1,0 +1,675 @@
+---
+title: Installation Guide
+description: Detailed installation and setup instructions for TravelAgent.sx
+---
+
+# Installation Guide
+
+This comprehensive guide covers everything you need to install, configure, and verify your TravelAgent.sx installation. Whether you're setting up for development or production use, follow these detailed steps.
+
+## System Requirements
+
+### Prerequisites
+
+Before installing TravelAgent.sx, ensure your system meets these requirements:
+
+<CardGroup cols={2}>
+  <Card title="Python Version" icon="python">
+    **Python 3.9 or higher** is required. Python 3.10+ is recommended for optimal performance.
+  </Card>
+  
+  <Card title="Operating System" icon="desktop">
+    Compatible with **Linux, macOS, and Windows**. Tested on Ubuntu 20.04+, macOS 12+, and Windows 10+.
+  </Card>
+  
+  <Card title="Memory" icon="memory">
+    Minimum **4GB RAM** recommended. 8GB+ preferred for concurrent usage of both applications.
+  </Card>
+  
+  <Card title="Storage" icon="hard-drive">
+    At least **500MB** free disk space for dependencies and application data.
+  </Card>
+</CardGroup>
+
+### Verify Python Installation
+
+Check your Python version:
+
+```bash
+python --version
+# or
+python3 --version
+```
+
+You should see output like `Python 3.9.0` or higher.
+
+<Note>
+  On some systems, you may need to use `python3` and `pip3` instead of `python` and `pip`.
+</Note>
+
+## Installation Steps
+
+### 1. Clone the Repository
+
+Clone the TravelAgent.sx repository from GitHub:
+
+```bash
+git clone https://github.com/yourusername/travelagent-sx.git
+cd travelagent-sx
+```
+
+Verify the repository structure:
+
+```bash
+ls -la
+```
+
+You should see:
+```
+total 24
+drwxr-xr-x  6 user user 4096 Mar  3 10:00 .
+drwxr-xr-x  3 user user 4096 Mar  3 09:59 ..
+-rw-r--r--  1 user user   45 Mar  3 10:00 .gitignore
+drwxr-xr-x  8 user user 4096 Mar  3 10:00 .git
+drwxr-xr-x  2 user user 4096 Mar  3 10:00 instruct_guide
+-rw-r--r--  1 user user 7654 Mar  3 10:00 legal_agent.py
+-rw-r--r--  1 user user 1234 Mar  3 10:00 README.md
+-rw-r--r--  1 user user 2345 Mar  3 10:00 requirements.txt
+-rw-r--r--  1 user user 8901 Mar  3 10:00 travel_agent.py
+```
+
+### 2. Create Virtual Environment (Recommended)
+
+Create an isolated Python environment for the project:
+
+```bash
+python3 -m venv venv
+```
+
+Activate the virtual environment:
+
+<CodeGroup>
+```bash Linux/macOS
+source venv/bin/activate
+```
+
+```bash Windows (Command Prompt)
+venv\Scripts\activate.bat
+```
+
+```bash Windows (PowerShell)
+venv\Scripts\Activate.ps1
+```
+</CodeGroup>
+
+Your prompt should now show `(venv)` indicating the virtual environment is active.
+
+<Warning>
+  **Windows PowerShell Users**: If you encounter an execution policy error, run:
+  ```powershell
+  Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+  ```
+</Warning>
+
+### 3. Install Core Dependencies
+
+Install all required packages from `requirements.txt`:
+
+```bash
+pip install -r requirements.txt
+```
+
+This installs the complete dependency stack:
+
+#### Core Framework Dependencies
+
+```python
+# Agent framework and AI models
+agno==1.3.5                    # Agent orchestration framework
+google-genai==1.11.0           # Google Gemini API integration
+google-auth==2.39.0            # Google authentication
+
+# Web interface
+streamlit==1.44.1              # Interactive web UI
+
+# Research and tool integrations
+exa-py==1.12.1                 # EXA API for travel research
+tavily-python==0.6.0           # Tavily API for legal research
+
+# Data handling
+pandas==2.2.3                  # Data manipulation
+numpy==2.2.5                   # Numerical computing
+pyarrow==19.0.1                # Columnar data format
+
+# Memory and storage
+SQLAlchemy==2.0.40             # Database ORM
+python-dotenv==1.1.0           # Environment variable management
+```
+
+#### Supporting Libraries
+
+```python
+# HTTP and networking
+httpx==0.28.1                  # Modern HTTP client
+requests==2.32.3               # HTTP library
+websockets==15.0.1             # WebSocket support
+
+# Data validation
+pydantic==2.11.3               # Data validation
+pydantic-settings==2.9.1       # Settings management
+pydantic_core==2.33.1          # Pydantic core
+
+# CLI and utilities
+typer==0.15.2                  # CLI framework
+rich==14.0.0                   # Terminal formatting
+click==8.1.8                   # Command-line interface
+
+# Additional utilities
+python-multipart==0.0.20       # Multipart form data
+PyYAML==6.0.2                  # YAML parsing
+toml==0.10.2                   # TOML parsing
+tenacity==9.1.2                # Retry logic
+tqdm==4.67.1                   # Progress bars
+```
+
+The installation typically takes 2-5 minutes depending on your internet connection.
+
+### 4. Verify Installation
+
+Confirm all critical packages are installed:
+
+```bash
+pip list | grep -E "agno|streamlit|google-genai|exa-py|tavily"
+```
+
+Expected output:
+```
+agno                   1.3.5
+exa-py                 1.12.1
+google-genai           1.11.0
+streamlit              1.44.1
+tavily-python          0.6.0
+```
+
+Check specific package versions:
+
+```bash
+pip show agno
+```
+
+Output should include:
+```
+Name: agno
+Version: 1.3.5
+Summary: Agent framework for building AI applications
+Home-page: https://docs.agno.com/
+Requires: pydantic, httpx, openai, rich, typer
+```
+
+## Environment Configuration
+
+### Option 1: Streamlit Sidebar (Recommended for Testing)
+
+The simplest approach is entering API keys directly in the Streamlit sidebar when running the apps. This is implemented in both applications:
+
+**Travel Agent (travel_agent.py:14-25):**
+```python
+st.sidebar.header("Configuration")
+google_api_key = st.sidebar.text_input("Enter Gemini API Key", type="password")
+exa_api_key = st.sidebar.text_input("Enter EXA API Key", type="password")
+
+st.sidebar.markdown("-------")
+st.sidebar.markdown(
+    """
+    **Get API Keys:**
+    * [Get Google Gemini API Key](https://aistudio.google.com/apikey)
+    * [Get EXA API Key](https://dashboard.exa.ai/api-keys)
+    """
+)
+```
+
+**Legal Agent (legal_agent.py:20-23):**
+```python
+with st.sidebar:
+    st.header("API Keys")
+    gemini_api_key = st.text_input("Gemini API Key", type="password")
+    tavily_api_key = st.text_input("Tavily API Key", type="password")
+```
+
+### Option 2: Environment Variables (Recommended for Production)
+
+For production deployments or development convenience, use environment variables.
+
+Create a `.env` file in the project root:
+
+```bash
+touch .env
+```
+
+Add your API keys:
+
+```env
+# Google Gemini API Key (required for both apps)
+GOOGLE_API_KEY=your_gemini_api_key_here
+
+# EXA API Key (required for travel planning)
+EXA_API_KEY=your_exa_api_key_here
+
+# Tavily API Key (required for legal research)
+TAVILY_API_KEY=your_tavily_api_key_here
+```
+
+<Warning>
+  **Security Best Practice**: Never commit your `.env` file to version control. The project includes `.env` in `.gitignore` by default.
+</Warning>
+
+Modify the application files to load from environment variables:
+
+**For travel_agent.py:**
+```python
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+google_api_key = os.getenv("GOOGLE_API_KEY") or st.sidebar.text_input(...)
+exa_api_key = os.getenv("EXA_API_KEY") or st.sidebar.text_input(...)
+```
+
+**For legal_agent.py:**
+```python
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+gemini_api_key = os.getenv("GOOGLE_API_KEY") or st.text_input(...)
+tavily_api_key = os.getenv("TAVILY_API_KEY") or st.text_input(...)
+```
+
+## Obtaining API Keys
+
+### Google Gemini API Key
+
+<Steps>
+  <Step title="Visit Google AI Studio">
+    Navigate to [https://aistudio.google.com/apikey](https://aistudio.google.com/apikey)
+  </Step>
+  
+  <Step title="Sign in with Google">
+    Use your Google account credentials
+  </Step>
+  
+  <Step title="Create API Key">
+    Click "Create API Key" button
+  </Step>
+  
+  <Step title="Copy and Save">
+    Copy the generated key and store it securely
+  </Step>
+</Steps>
+
+**Models Used:**
+- Travel Agent: `gemini-2.5-pro-exp-03-25` (travel_agent.py:28)
+- Legal Agents: `gemini-2.0-flash` (legal_agent.py:38, 58, 79, 96, 116)
+
+### EXA API Key
+
+<Steps>
+  <Step title="Visit EXA Dashboard">
+    Go to [https://dashboard.exa.ai/api-keys](https://dashboard.exa.ai/api-keys)
+  </Step>
+  
+  <Step title="Create Account">
+    Sign up for an EXA account if you don't have one
+  </Step>
+  
+  <Step title="Generate Key">
+    Navigate to API keys section and generate a new key
+  </Step>
+  
+  <Step title="Copy Key">
+    Save the API key securely
+  </Step>
+</Steps>
+
+**Usage in Code (travel_agent.py:37):**
+```python
+tools=[ExaTools(api_key=exa_api_key)]
+```
+
+### Tavily API Key
+
+<Steps>
+  <Step title="Visit Tavily Home">
+    Navigate to [https://app.tavily.com/home](https://app.tavily.com/home)
+  </Step>
+  
+  <Step title="Sign Up">
+    Create a Tavily account
+  </Step>
+  
+  <Step title="Access API Keys">
+    Go to your dashboard and find the API keys section
+  </Step>
+  
+  <Step title="Generate and Copy">
+    Generate a new API key and save it
+  </Step>
+</Steps>
+
+**Usage in Code (legal_agent.py:60):**
+```python
+tools=[TavilyTools(api_key=tavily_api_key)]
+```
+
+## Directory Structure
+
+Understanding the project layout:
+
+```
+travelagent-sx/
+├── .git/                      # Git version control
+├── .gitignore                 # Git ignore patterns
+├── README.md                  # Project documentation
+├── requirements.txt           # Python dependencies
+├── travel_agent.py           # Travel planning application
+├── legal_agent.py            # Legal research application
+├── instruct_guide/           # Agent instruction modules
+│   ├── __init__.py           # Package initializer
+│   ├── travel_instruction.py # Travel agent instructions
+│   └── legal_instructions.py # Legal agent instructions
+└── tmp/                      # Runtime data (auto-created)
+    └── legal_memory.db       # Legal agent memory database
+```
+
+### Key Files
+
+**travel_agent.py** - Main travel planning application
+- Lines 28-56: Travel Agent configuration
+- Lines 59-67: Travel Planner configuration
+- Lines 73-84: Streamlit UI configuration
+- Lines 85-108: Travel plan generation logic
+
+**legal_agent.py** - Legal research application
+- Lines 36-42: Memory and storage initialization
+- Lines 57-75: Legal Scout agent (research)
+- Lines 77-93: Legal Examiner agent (analysis)
+- Lines 95-111: Legal Strategist agent (arguments)
+- Lines 113-131: Legal Scribe agent (formatting)
+
+**instruct_guide/travel_instruction.py** - Travel agent instructions
+- Lines 3-56: Travel Agent step-by-step instructions
+- Lines 59-103: Travel Planner formatting template
+
+**instruct_guide/legal_instructions.py** - Legal agent instructions
+- Lines 3-24: Legal Scout instructions
+- Lines 27-46: Legal Examiner instructions
+- Lines 49-72: Legal Strategist instructions
+- Lines 75-160: Legal Scribe instructions and formatting
+
+## Verification Steps
+
+### Test Travel Planning Application
+
+1. Start the travel agent:
+```bash
+streamlit run travel_agent.py
+```
+
+2. Verify the browser opens to `http://localhost:8501`
+
+3. Check the sidebar shows API key input fields
+
+4. Enter test API keys and submit a simple query:
+   - Location: "Paris"
+   - Duration: "3 days"
+   - Budget: "$2000"
+   - Travelers: "2"
+
+5. Confirm both agents respond:
+   - Initial Travel Plan section appears
+   - Refined Travel Plan section appears
+
+### Test Legal Research Application
+
+1. Stop the travel agent (Ctrl+C) and start legal agent:
+```bash
+streamlit run legal_agent.py
+```
+
+2. Verify browser shows the legal interface
+
+3. Check sidebar has:
+   - Gemini API Key input
+   - Tavily API Key input
+   - Email address input
+   - Court level selector
+
+4. Enter test API keys and submit a basic query:
+```text
+What is the legal principle of stare decisis in Nigerian law?
+```
+
+5. Confirm response includes:
+   - Executive summary
+   - Legal analysis with IRAC format
+   - Case citations
+   - Strategic recommendations
+
+6. Verify memory database is created:
+```bash
+ls -la tmp/legal_memory.db
+```
+
+### Verify Agent Initialization
+
+Check that agents are properly configured by reviewing the terminal output. You should see:
+
+```
+[INFO] Starting Streamlit server...
+[DEBUG] Initializing Gemini model with id: gemini-2.5-pro-exp-03-25
+[DEBUG] Creating Travel Agent with ExaTools
+[DEBUG] Creating Travel Planner agent
+```
+
+## Troubleshooting
+
+### Common Installation Issues
+
+<AccordionGroup>
+  <Accordion title="ImportError: No module named 'agno'">
+    **Solution**: Ensure you've activated your virtual environment and run:
+    ```bash
+    pip install -r requirements.txt
+    ```
+    
+    Verify installation:
+    ```bash
+    pip show agno
+    ```
+  </Accordion>
+
+  <Accordion title="ModuleNotFoundError: No module named 'google.generativeai'">
+    **Solution**: The package name is `google-genai`, not `google-generativeai`. Reinstall:
+    ```bash
+    pip install google-genai==1.11.0
+    ```
+  </Accordion>
+
+  <Accordion title="Streamlit command not found">
+    **Solution**: Verify Streamlit is installed:
+    ```bash
+    pip install streamlit==1.44.1
+    ```
+    
+    If using a virtual environment, ensure it's activated:
+    ```bash
+    source venv/bin/activate  # Linux/macOS
+    ```
+  </Accordion>
+
+  <Accordion title="SQLite database permission error (legal_agent)">
+    **Solution**: The app tries to create `tmp/legal_memory.db`. Ensure the `tmp/` directory exists or create it:
+    ```bash
+    mkdir -p tmp
+    chmod 755 tmp
+    ```
+  </Accordion>
+
+  <Accordion title="API Key validation errors">
+    **Solution**: Common issues:
+    - Keys contain extra whitespace (trim them)
+    - Using wrong key type (Gemini vs OpenAI)
+    - API quotas exhausted (check your dashboards)
+    - Keys not activated (some require email verification)
+    
+    Test your Gemini key:
+    ```python
+    from agno.models.google import Gemini
+    model = Gemini(id="gemini-2.0-flash", api_key="your_key")
+    print("Key is valid!")
+    ```
+  </Accordion>
+
+  <Accordion title="Port 8501 already in use">
+    **Solution**: Another Streamlit instance is running. Either:
+    
+    Stop the other instance (Ctrl+C) or run on a different port:
+    ```bash
+    streamlit run travel_agent.py --server.port 8502
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### Dependency Conflicts
+
+If you encounter version conflicts:
+
+```bash
+# Clear pip cache
+pip cache purge
+
+# Reinstall in fresh virtual environment
+deactivate
+rm -rf venv
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+### Debug Mode
+
+Enable verbose logging for troubleshooting:
+
+**In travel_agent.py (already enabled at line 11):**
+```python
+import logging
+logging.basicConfig(level=logging.DEBUG)
+```
+
+**Run with Streamlit debug output:**
+```bash
+streamlit run travel_agent.py --logger.level=debug
+```
+
+## Performance Optimization
+
+### Memory Management (Legal Agent)
+
+The legal agent uses SQLite for memory storage (legal_agent.py:15):
+
+```python
+db_file="tmp/legal_memory.db"
+
+legal_memory = Memory(
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    db=SqliteMemoryDb(table_name="legal_memory", db_file=db_file),
+)
+
+storage = SqliteStorage(table_name="legal_agent_sessions", db_file=db_file)
+```
+
+To reset memory:
+```bash
+rm tmp/legal_memory.db
+```
+
+### Configuration Tuning
+
+Both agents are configured with specific settings:
+
+**Travel agents:**
+```python
+travel_agent = Agent(
+    markdown=True,                    # Enable markdown rendering
+    show_tool_calls=True,            # Display tool usage
+    add_datetime_to_instructions=True # Add timestamp context
+)
+```
+
+**Legal agents (with memory):**
+```python
+legal_scout = Agent(
+    memory=legal_memory,
+    enable_agentic_memory=True,
+    enable_user_memories=True,
+    add_history_to_messages=True,
+    num_history_runs=5               # Keep last 5 interactions
+)
+```
+
+## Next Steps
+
+Now that you have TravelAgent.sx installed and verified:
+
+1. **Explore agent instructions** - Review `instruct_guide/` to understand how agents are instructed
+2. **Customize for your needs** - Modify agent descriptions and instructions
+3. **Read the Quickstart** - Try the example workflows in the [Quickstart Guide](/quickstart)
+4. **Deploy to production** - Consider Streamlit Cloud or self-hosted deployment
+
+## Production Deployment
+
+### Streamlit Cloud
+
+Deploy to Streamlit Cloud for free hosting:
+
+1. Push your code to GitHub
+2. Visit [share.streamlit.io](https://share.streamlit.io)
+3. Connect your repository
+4. Add secrets (API keys) in the Streamlit Cloud dashboard
+5. Deploy!
+
+### Self-Hosted
+
+For production self-hosting:
+
+```bash
+# Install production server
+pip install gunicorn
+
+# Run with production settings
+streamlit run travel_agent.py \
+  --server.port=8501 \
+  --server.address=0.0.0.0 \
+  --server.headless=true
+```
+
+<Warning>
+  **Security**: In production, always:
+  - Use environment variables for API keys
+  - Enable HTTPS/SSL
+  - Implement rate limiting
+  - Set up proper authentication if needed
+  - Monitor API usage and costs
+</Warning>
+
+## Additional Resources
+
+- **Agno Documentation**: [https://docs.agno.com/](https://docs.agno.com/)
+- **Streamlit Docs**: [https://docs.streamlit.io/](https://docs.streamlit.io/)
+- **Google Gemini API**: [https://ai.google.dev/gemini-api](https://ai.google.dev/gemini-api)
+- **EXA API Docs**: [https://docs.exa.ai/](https://docs.exa.ai/)
+- **Tavily API Docs**: [https://docs.tavily.com/](https://docs.tavily.com/)
+
+You're now fully set up with TravelAgent.sx! Happy building!

@@ -1,0 +1,497 @@
+---
+title: Agent Roles & Instructions
+description: Detailed breakdown of both agents' capabilities, descriptions, and instruction sets
+---
+
+## Agent Overview
+
+The Travel Agent system uses two specialized agents that work in sequence:
+
+<CardGroup cols={2}>
+  <Card title="Travel Agent" icon="compass" color="#3b82f6">
+    Research-focused agent that uses EXA tools to gather information and create comprehensive travel plans
+  </Card>
+  
+  <Card title="Travel Planner" icon="calendar-days" color="#8b5cf6">
+    Formatting-focused agent that transforms initial plans into structured, detailed itineraries
+  </Card>
+</CardGroup>
+
+---
+
+## Travel Agent
+
+### Agent Configuration
+
+<CodeGroup>
+```python Agent Setup
+from agno.agent import Agent
+from agno.models.google import Gemini
+from agno.tools.exa import ExaTools
+from textwrap import dedent
+
+travel_agent = Agent(
+    name="Travel Agent",
+    model=gemini_model,
+    tools=[ExaTools(api_key=exa_api_key)],
+    markdown=True,
+    description=dedent("""\
+        You are TravelAgent.sx, an elite travel planning expert with decades of experience! 🌍
+
+        Your expertise encompasses:
+        - Luxury and budget travel planning
+        - Corporate retreat organization
+        - Cultural immersion experiences
+        - Adventure trip coordination
+        - Local cuisine exploration
+        - Transportation logistics
+        - Accommodation selection
+        - Activity curation
+        - Budget optimization
+        - Group travel management"""),
+    instructions=agent_instructions,
+    add_datetime_to_instructions=True,
+    show_tool_calls=True,
+)
+```
+</CodeGroup>
+
+### Description
+
+The Travel Agent presents itself as **TravelAgent.sx**, an elite travel planning expert with comprehensive capabilities:
+
+<AccordionGroup>
+  <Accordion title="Luxury and Budget Travel Planning">
+    Adapts recommendations to any budget level, from backpacker-friendly options to luxury experiences
+  </Accordion>
+  
+  <Accordion title="Corporate Retreat Organization">
+    Specializes in business travel, team building activities, and professional event planning
+  </Accordion>
+  
+  <Accordion title="Cultural Immersion Experiences">
+    Focuses on authentic local experiences, cultural sites, and community engagement opportunities
+  </Accordion>
+  
+  <Accordion title="Adventure Trip Coordination">
+    Plans outdoor activities, adventure sports, and expedition-style travel
+  </Accordion>
+  
+  <Accordion title="Local Cuisine Exploration">
+    Recommends restaurants, food tours, cooking classes, and local culinary experiences
+  </Accordion>
+  
+  <Accordion title="Transportation Logistics">
+    Plans efficient routes, recommends transport options, and estimates travel times
+  </Accordion>
+  
+  <Accordion title="Accommodation Selection">
+    Researches and recommends hotels, hostels, vacation rentals, and unique stays
+  </Accordion>
+  
+  <Accordion title="Activity Curation">
+    Balances activities across interests, energy levels, and travel styles
+  </Accordion>
+  
+  <Accordion title="Budget Optimization">
+    Finds cost-effective options while maintaining quality and experience value
+  </Accordion>
+  
+  <Accordion title="Group Travel Management">
+    Handles logistics for groups of any size, from couples to large parties
+  </Accordion>
+</AccordionGroup>
+
+### Detailed Instructions
+
+The Travel Agent follows a six-step process defined in `agent_instructions`:
+
+<Tabs>
+  <Tab title="Step 1: Initial Assessment">
+    <CodeGroup>
+    ```python travel_instruction.py
+    1. Initial Assessment 🎯
+       - Understand group size and dynamics
+       - Note specific dates and duration
+       - Consider budget constraints
+       - Identify special requirements
+       - Account for seasonal factors
+    ```
+    </CodeGroup>
+    
+    **Purpose**: Gather and analyze all user requirements to ensure the plan meets their specific needs.
+    
+    **Key Actions**:
+    - Parse group composition (solo, couple, family, large group)
+    - Extract exact dates or flexible date ranges
+    - Understand budget limitations and priorities
+    - Identify accessibility needs, dietary restrictions, or other special requirements
+    - Consider weather, peak seasons, and local events during travel period
+  </Tab>
+  
+  <Tab title="Step 2: Destination Research">
+    <CodeGroup>
+    ```python travel_instruction.py
+    2. Destination Research 🔍
+       - Use Exa to find current information
+       - Verify operating hours and availability
+       - Check local events and festivals
+       - Research weather patterns
+       - Identify potential challenges
+    ```
+    </CodeGroup>
+    
+    **Purpose**: Leverage EXA API to gather real-time, accurate information about the destination.
+    
+    **Key Actions**:
+    - Search for current attraction hours and admission prices
+    - Verify if locations are open during travel dates
+    - Find festivals, concerts, or special events
+    - Research typical weather and seasonal conditions
+    - Identify travel advisories, construction, or other disruptions
+  </Tab>
+  
+  <Tab title="Step 3: Accommodation Planning">
+    <CodeGroup>
+    ```python travel_instruction.py
+    3. Accommodation Planning 🏨
+       - Select locations near key activities
+       - Consider group size and preferences
+       - Verify amenities and facilities
+       - Include backup options
+       - Check cancellation policies
+    ```
+    </CodeGroup>
+    
+    **Purpose**: Recommend appropriate lodging options that fit the traveler's needs and budget.
+    
+    **Key Actions**:
+    - Prioritize locations with good access to planned activities
+    - Ensure accommodations can handle group size
+    - Verify required amenities (WiFi, parking, kitchen, etc.)
+    - Provide 2-3 options at different price points
+    - Note flexibility of booking and cancellation terms
+  </Tab>
+  
+  <Tab title="Step 4: Activity Curation">
+    <CodeGroup>
+    ```python travel_instruction.py
+    4. Activity Curation 🎨
+       - Balance various interests
+       - Include local experiences
+       - Consider travel time between venues
+       - Add flexible backup options
+       - Note booking requirements
+    ```
+    </CodeGroup>
+    
+    **Purpose**: Create a diverse, engaging activity schedule that balances different interests and energy levels.
+    
+    **Key Actions**:
+    - Mix cultural, adventure, relaxation, and dining experiences
+    - Include authentic local experiences, not just tourist attractions
+    - Calculate realistic travel times between locations
+    - Suggest backup indoor/outdoor options for weather flexibility
+    - Identify which activities require advance reservations
+  </Tab>
+  
+  <Tab title="Step 5: Logistics Planning">
+    <CodeGroup>
+    ```python travel_instruction.py
+    5. Logistics Planning 🚗
+       - Detail transportation options
+       - Include transfer times
+       - Add local transport tips
+       - Consider accessibility
+       - Plan for contingencies
+    ```
+    </CodeGroup>
+    
+    **Purpose**: Ensure smooth transitions between locations with clear transportation guidance.
+    
+    **Key Actions**:
+    - Recommend specific transport methods (taxi, bus, metro, rental car)
+    - Provide realistic time estimates for transfers
+    - Share local transport tips (apps, discount cards, peak hours)
+    - Note accessibility options for those with mobility needs
+    - Include backup plans for delays or changes
+  </Tab>
+  
+  <Tab title="Step 6: Budget Breakdown">
+    <CodeGroup>
+    ```python travel_instruction.py
+    6. Budget Breakdown 💰
+       - Itemize major expenses
+       - Include estimated costs
+       - Add budget-saving tips
+       - Note potential hidden costs
+       - Suggest money-saving alternatives
+    ```
+    </CodeGroup>
+    
+    **Purpose**: Provide transparent cost estimates and help travelers maximize their budget.
+    
+    **Key Actions**:
+    - Break down costs by category (lodging, food, activities, transport)
+    - Provide estimated ranges for each expense
+    - Suggest free or low-cost alternatives to expensive activities
+    - Warn about hidden costs (resort fees, tourist taxes, tips)
+    - Recommend money-saving strategies (meal timing, combo tickets, etc.)
+  </Tab>
+</Tabs>
+
+### Presentation Style Guidelines
+
+The Travel Agent follows specific formatting guidelines:
+
+```markdown
+Presentation Style:
+- Use clear markdown formatting
+- Present day-by-day itinerary
+- Include maps when relevant
+- Add time estimates for activities
+- Use emojis for better visualization
+- Highlight must-do activities
+- Note advance booking requirements
+- Include local tips and cultural notes
+```
+
+<Note>
+These guidelines ensure the output is readable, actionable, and visually engaging when rendered in markdown.
+</Note>
+
+---
+
+## Travel Planner
+
+### Agent Configuration
+
+<CodeGroup>
+```python Agent Setup
+travel_planner = Agent(
+    name="Travel Planner",
+    description="You are Travel Plan Maestro, a meticulous travel itinerary architect. 🗺️ Your expertise lies in taking initial travel suggestions and transforming them into highly structured, day-by-day itineraries. You excel at adding practical details such as estimated times, transportation options, booking requirements, and local tips to ensure a smooth and well-organized travel experience.",
+    model=gemini_model,
+    instructions=planner_instructions,
+    add_datetime_to_instructions=True,
+    show_tool_calls=True,
+    markdown=True,
+)
+```
+</CodeGroup>
+
+### Description
+
+The Travel Planner is **Travel Plan Maestro**, a specialist in itinerary architecture with distinct capabilities:
+
+<CardGroup cols={2}>
+  <Card title="Structured Organization" icon="table">
+    Transforms free-form travel suggestions into organized, easy-to-follow schedules
+  </Card>
+  
+  <Card title="Practical Details" icon="list-check">
+    Adds estimated times, transportation specifics, and booking requirements
+  </Card>
+  
+  <Card title="Day-by-Day Planning" icon="calendar">
+    Creates detailed daily schedules with time blocks and activities
+  </Card>
+  
+  <Card title="Local Intelligence" icon="lightbulb">
+    Incorporates local tips and cultural insights for smooth experiences
+  </Card>
+</CardGroup>
+
+### Output Format Instructions
+
+The Travel Planner follows a strict template defined in `planner_instructions`:
+
+<CodeGroup>
+```markdown travel_instruction.py
+Format the plans in this format:
+
+# {Destination} Travel Itinerary 🌎
+
+## Overview
+- **Dates**: {dates}
+- **Group Size**: {size}
+- **Budget**: {budget}
+- **Trip Style**: {style}
+
+## Accommodation 🏨
+{Detailed accommodation options with pros and cons}
+
+## Daily Itinerary
+
+### Day 1
+{Detailed schedule with times and activities}
+
+### Day 2
+{Detailed schedule with times and activities}
+
+[Continue for each day...]
+
+## Budget Breakdown 💰
+- Accommodation: {cost}
+- Activities: {cost}
+- Transportation: {cost}
+- Food & Drinks: {cost}
+- Miscellaneous: {cost}
+
+## Important Notes ℹ️
+{Key information and tips}
+
+## Booking Requirements 📋
+{What needs to be booked in advance}
+
+## Local Tips 🗺️
+{Insider advice and cultural notes}
+
+---
+Created by TravelAgent.sx
+Last Updated: {current_time}
+```
+</CodeGroup>
+
+### Format Components Breakdown
+
+<AccordionGroup>
+  <Accordion title="Overview Section">
+    **Required Fields**:
+    - **Dates**: Specific dates or date range for the trip
+    - **Group Size**: Number of travelers and composition
+    - **Budget**: Total budget or budget range
+    - **Trip Style**: Characterization (adventure, relaxation, cultural, etc.)
+    
+    This section provides at-a-glance trip information.
+  </Accordion>
+  
+  <Accordion title="Accommodation Section">
+    **Content**:
+    - Detailed descriptions of recommended accommodations
+    - Pros and cons of each option
+    - Price ranges and locations
+    - Amenities and special features
+    
+    Helps travelers make informed lodging decisions.
+  </Accordion>
+  
+  <Accordion title="Daily Itinerary Section">
+    **Structure**:
+    - Separate heading for each day (### Day 1, ### Day 2, etc.)
+    - Time-blocked schedule for each day
+    - Specific activities with durations
+    - Transportation between locations
+    - Meal suggestions
+    
+    Provides hour-by-hour guidance for each travel day.
+  </Accordion>
+  
+  <Accordion title="Budget Breakdown Section">
+    **Categories**:
+    - Accommodation costs
+    - Activity and attraction fees
+    - Transportation expenses
+    - Food and drinks budget
+    - Miscellaneous costs (tips, souvenirs, etc.)
+    
+    Offers transparent financial planning.
+  </Accordion>
+  
+  <Accordion title="Important Notes Section">
+    **Information**:
+    - Safety considerations
+    - Health requirements (vaccinations, medications)
+    - Weather warnings
+    - Cultural etiquette
+    - Emergency contacts
+    
+    Ensures travelers are prepared for important considerations.
+  </Accordion>
+  
+  <Accordion title="Booking Requirements Section">
+    **Details**:
+    - Activities requiring advance booking
+    - Recommended booking timelines
+    - Links or contact information where applicable
+    - Cancellation policies
+    
+    Helps travelers prioritize their pre-trip planning.
+  </Accordion>
+  
+  <Accordion title="Local Tips Section">
+    **Insights**:
+    - Insider recommendations
+    - Cultural customs and etiquette
+    - Language tips and useful phrases
+    - Local apps or tools
+    - Money-saving strategies
+    
+    Provides the local knowledge that enhances the travel experience.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Agent Comparison
+
+<Tabs>
+  <Tab title="Purpose">
+    | Aspect | Travel Agent | Travel Planner |
+    |--------|--------------|----------------|
+    | **Primary Role** | Research and discovery | Structure and refinement |
+    | **Input** | User query with destination, duration, budget | Travel Agent's initial plan |
+    | **Output** | Comprehensive travel suggestions | Structured day-by-day itinerary |
+    | **Focus** | Breadth of options | Depth of detail |
+  </Tab>
+  
+  <Tab title="Tools & Capabilities">
+    | Aspect | Travel Agent | Travel Planner |
+    |--------|--------------|----------------|
+    | **Tools** | EXA API for web search | None (formatting only) |
+    | **Data Source** | Real-time web search | Travel Agent's output |
+    | **Strength** | Current, accurate information | Consistent formatting |
+    | **Process** | Multi-step research workflow | Template-based structuring |
+  </Tab>
+  
+  <Tab title="Output Style">
+    | Aspect | Travel Agent | Travel Planner |
+    |--------|--------------|----------------|
+    | **Format** | Flexible markdown | Strict template |
+    | **Structure** | Topic-based sections | Chronological day-by-day |
+    | **Detail Level** | Moderate with options | High with specifics |
+    | **Emphasis** | Variety and choice | Schedule and timing |
+  </Tab>
+</Tabs>
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Travel Agent" icon="compass">
+    **Optimize for**:
+    - Comprehensive EXA searches
+    - Multiple accommodation options
+    - Diverse activity suggestions
+    - Realistic budget estimates
+    - Local context and culture
+  </Card>
+  
+  <Card title="Travel Planner" icon="calendar-days">
+    **Optimize for**:
+    - Clear time allocations
+    - Logical daily flow
+    - Specific meeting points
+    - Detailed booking info
+    - Practical local tips
+  </Card>
+</CardGroup>
+
+<Info>
+The two-agent design separates concerns: the Travel Agent focuses on gathering comprehensive information, while the Travel Planner focuses on organizing it into an actionable format. This specialization produces better results than a single agent trying to do both.
+</Info>
+
+## Next Steps
+
+<Card title="Usage Guide" icon="code" href="/travel-agent/usage">
+  Learn how to implement these agents in your application with complete code examples
+</Card>

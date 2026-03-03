@@ -1,0 +1,224 @@
+---
+title: 'How It Works'
+description: 'Understanding the four-agent team architecture and legal research workflow'
+---
+
+## Architecture Overview
+
+D-Law uses a **team-based agent architecture** where four specialized agents collaborate to deliver comprehensive legal research and argument strategies. Each agent has a specific role in the workflow, powered by Google's Gemini 2.0 Flash model.
+
+<Steps>
+  <Step title="Legal Scout: Research">
+    Locates relevant Nigerian case law, statutes, and regulations using Tavily web search
+  </Step>
+  
+  <Step title="Legal Examiner: Analysis">
+    Analyzes legal resources, extracts key principles, and identifies argument components
+  </Step>
+  
+  <Step title="Legal Strategist: Strategy">
+    Develops argument frameworks using IRAC methodology with explicit citations
+  </Step>
+  
+  <Step title="Legal Scribe: Formatting">
+    Formats and presents the final output with professional legal document structure
+  </Step>
+</Steps>
+
+## Four-Agent Team
+
+### Team Hierarchy
+
+The **Legal Scribe** acts as the orchestrator, managing a team of three specialized agents:
+
+```python
+legal_scribe = Agent(
+    name="Legal Scribe",
+    team=[legal_scout, legal_examiner, legal_strategist],
+    # ... configuration
+)
+```
+
+When you submit a query to Legal Scribe, it automatically delegates work to the appropriate team members and synthesizes their outputs.
+
+## Workflow Process
+
+<Accordion title="Step 1: Query Submission">
+  User submits a legal query with optional court level filter (High Court, Court of Appeal, Supreme Court, or Any).
+  
+  ```python
+  response = legal_scribe.run(query, user_id=user_email, stream=False)
+  ```
+</Accordion>
+
+<Accordion title="Step 2: Legal Scout Research">
+  Legal Scout:
+  - Analyzes the query to identify core legal issues
+  - Crafts strategic Tavily search queries for Nigerian legal resources
+  - Prioritizes binding Supreme Court and Court of Appeal decisions
+  - Filters results based on specified court level
+  - Extracts citations, legal principles, and contextual information
+  
+  **Output**: Structured list of relevant cases with citations and key holdings
+</Accordion>
+
+<Accordion title="Step 3: Legal Examiner Analysis">
+  Legal Examiner:
+  - Performs in-depth analysis of resources from Scout
+  - Extracts key facts, legal issues, holdings, and reasoning
+  - Identifies quotable excerpts from judgments
+  - Distinguishes binding vs. persuasive authority
+  - Notes distinguishing factors for each precedent
+  
+  **Output**: Detailed case analysis with argument components
+</Accordion>
+
+<Accordion title="Step 4: Legal Strategist Development">
+  Legal Strategist:
+  - Frames core legal issues from the query
+  - Develops arguments using IRAC framework:
+    - **Issue**: Legal question
+    - **Rule**: Relevant principles with citations
+    - **Application**: How precedents apply to user's facts
+    - **Conclusion**: Likely outcome based on precedent
+  - Anticipates counter-arguments and formulates rebuttals
+  - Identifies weaknesses and mitigation strategies
+  - Provides strategic recommendations
+  
+  **Output**: Comprehensive argument framework
+</Accordion>
+
+<Accordion title="Step 5: Legal Scribe Formatting">
+  Legal Scribe:
+  - Structures output with professional legal formatting
+  - Verifies and formats all citations consistently
+  - Composes executive summary
+  - Compiles antecedents list (minimum 7 cases/statutes)
+  - Reviews for accuracy and coherence
+  - Formats in Markdown for readability
+  
+  **Output**: Final user-ready legal document
+</Accordion>
+
+## Tavily Integration
+
+D-Law uses **Tavily** for real-time legal research, providing access to the latest Nigerian case law and legal resources.
+
+```python
+legal_scout = Agent(
+    name="Legal Scout",
+    tools=[TavilyTools(api_key=tavily_api_key)],
+    # ... configuration
+)
+```
+
+<Info>
+  Tavily is a search API optimized for AI agents, providing high-quality, structured search results specifically curated for legal research.
+</Info>
+
+### Why Tavily?
+
+- **Real-time Access**: Always current case law and statutory updates
+- **Structured Results**: Clean, parseable data optimized for AI processing
+- **Domain-Specific**: Better results for legal queries than general search engines
+- **Context Extraction**: Automatically extracts relevant context from legal documents
+
+## Memory System
+
+D-Law implements a **persistent memory system** using SQLite to track user sessions and build contextual understanding over time.
+
+### Memory Architecture
+
+```python
+legal_memory = Memory(
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    db=SqliteMemoryDb(table_name="legal_memory", db_file="tmp/legal_memory.db"),
+)
+
+storage = SqliteStorage(
+    table_name="legal_agent_sessions", 
+    db_file="tmp/legal_memory.db"
+)
+```
+
+### Memory Features
+
+<CardGroup cols={2}>
+  <Card title="User Memories" icon="user">
+    Each agent has `enable_user_memories=True` to remember user-specific context and preferences.
+  </Card>
+  
+  <Card title="Agentic Memory" icon="brain">
+    `enable_agentic_memory=True` allows agents to learn from previous interactions.
+  </Card>
+  
+  <Card title="Session History" icon="clock-rotate-left">
+    `num_history_runs=5` provides context from the last 5 interactions.
+  </Card>
+  
+  <Card title="Email Tracking" icon="envelope">
+    User sessions tracked by email address for personalized memory retrieval.
+  </Card>
+</CardGroup>
+
+### Memory Benefits
+
+<Check>Avoid redundant research by remembering previously identified areas of law</Check>
+<Check>Build consistent understanding across multiple queries in a session</Check>
+<Check>Track preliminary argument structures for follow-up questions</Check>
+<Check>Maintain formatting and citation style consistency</Check>
+
+### Retrieving Memories
+
+After generating analysis, you can view stored memories:
+
+```python
+memories = legal_memory.get_user_memories(user_id=user_email)
+for memory_item in memories:
+    print(memory_item.memory)
+```
+
+## Agent Configuration
+
+All four agents share common configuration for consistency:
+
+```python
+agent = Agent(
+    name="Agent Name",
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    markdown=True,
+    description="...",
+    instructions=agent_specific_instructions,
+    show_tool_calls=True,
+    memory=legal_memory,
+    enable_agentic_memory=True,
+    enable_user_memories=True,
+    storage=storage,
+    add_history_to_messages=True,
+    num_history_runs=5,
+)
+```
+
+### Configuration Parameters
+
+| Parameter | Value | Purpose |
+|-----------|-------|----------|
+| `model` | `gemini-2.0-flash` | Fast, efficient LLM for legal analysis |
+| `markdown` | `True` | Format outputs in Markdown |
+| `show_tool_calls` | `True` | Display Tavily search queries and results |
+| `memory` | `legal_memory` | Shared memory across all agents |
+| `storage` | `storage` | SQLite session storage |
+| `add_history_to_messages` | `True` | Include conversation history in prompts |
+| `num_history_runs` | `5` | Number of previous runs to include |
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Agent Details" icon="magnifying-glass" href="/legal-agent/agents">
+    Deep dive into each agent's specific instructions and capabilities
+  </Card>
+  
+  <Card title="Usage Guide" icon="rocket" href="/legal-agent/usage">
+    Learn how to implement D-Law in your application
+  </Card>
+</CardGroup>

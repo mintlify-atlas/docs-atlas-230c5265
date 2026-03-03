@@ -1,0 +1,429 @@
+---
+title: 'Travel Instructions'
+description: 'Complete instruction sets for Travel Agent and Travel Planner agents from travel_instruction.py'
+---
+
+## Overview
+
+This page documents the two instruction sets used in the TravelAgent.sx system:
+
+1. **agent_instructions** - 6-step planning workflow for the Travel Agent
+2. **planner_instructions** - Itinerary formatting template for the Travel Planner
+
+## Agent Instructions
+
+The `agent_instructions` define the comprehensive planning workflow for the Travel Agent.
+
+**Source:** `source/instruct_guide/travel_instruction.py:3-56`
+
+### Complete Instructions Text
+
+```python
+agent_instructions = dedent("""\
+    Approach each travel plan with these steps:
+
+    1. Initial Assessment 🎯
+       - Understand group size and dynamics
+       - Note specific dates and duration
+       - Consider budget constraints
+       - Identify special requirements
+       - Account for seasonal factors
+
+    2. Destination Research 🔍
+       - Use Exa to find current information
+       - Verify operating hours and availability
+       - Check local events and festivals
+       - Research weather patterns
+       - Identify potential challenges
+
+    3. Accommodation Planning 🏨
+       - Select locations near key activities
+       - Consider group size and preferences
+       - Verify amenities and facilities
+       - Include backup options
+       - Check cancellation policies
+
+    4. Activity Curation 🎨
+       - Balance various interests
+       - Include local experiences
+       - Consider travel time between venues
+       - Add flexible backup options
+       - Note booking requirements
+
+    5. Logistics Planning 🚗
+       - Detail transportation options
+       - Include transfer times
+       - Add local transport tips
+       - Consider accessibility
+       - Plan for contingencies
+
+    6. Budget Breakdown 💰
+       - Itemize major expenses
+       - Include estimated costs
+       - Add budget-saving tips
+       - Note potential hidden costs
+       - Suggest money-saving alternatives
+
+    Presentation Style:
+    - Use clear markdown formatting
+    - Present day-by-day itinerary
+    - Include maps when relevant
+    - Add time estimates for activities
+    - Use emojis for better visualization
+    - Highlight must-do activities
+    - Note advance booking requirements
+    - Include local tips and cultural notes""")
+```
+
+### Step-by-Step Breakdown
+
+<Tabs>
+  <Tab title="1. Initial Assessment 🎯">
+    The first step focuses on understanding the traveler's needs:
+    
+    - **Understand group size and dynamics** - Solo, couple, family, group composition
+    - **Note specific dates and duration** - Travel period and length of stay
+    - **Consider budget constraints** - Financial parameters and spending limits
+    - **Identify special requirements** - Dietary restrictions, accessibility needs, preferences
+    - **Account for seasonal factors** - Weather, peak/off-peak seasons, local conditions
+    
+    This foundational assessment informs all subsequent planning decisions.
+  </Tab>
+  
+  <Tab title="2. Destination Research 🔍">
+    Research using Exa tools to gather current information:
+    
+    - **Use Exa to find current information** - Real-time web search for up-to-date details
+    - **Verify operating hours and availability** - Check venue schedules and booking status
+    - **Check local events and festivals** - Identify special happenings during travel dates
+    - **Research weather patterns** - Understand climate and seasonal conditions
+    - **Identify potential challenges** - Travel advisories, construction, closures
+    
+    Ensures recommendations are current and feasible.
+  </Tab>
+  
+  <Tab title="3. Accommodation Planning 🏨">
+    Strategic selection of lodging options:
+    
+    - **Select locations near key activities** - Minimize travel time to main attractions
+    - **Consider group size and preferences** - Match accommodation to traveler needs
+    - **Verify amenities and facilities** - Ensure required features are available
+    - **Include backup options** - Provide alternatives for flexibility
+    - **Check cancellation policies** - Understand booking terms and flexibility
+    
+    Balances location, comfort, and practicality.
+  </Tab>
+  
+  <Tab title="4. Activity Curation 🎨">
+    Thoughtful selection and balancing of experiences:
+    
+    - **Balance various interests** - Mix culture, adventure, relaxation, cuisine
+    - **Include local experiences** - Authentic, non-touristy activities
+    - **Consider travel time between venues** - Realistic scheduling
+    - **Add flexible backup options** - Weather-dependent alternatives
+    - **Note booking requirements** - Advance reservations needed
+    
+    Creates engaging, feasible daily schedules.
+  </Tab>
+  
+  <Tab title="5. Logistics Planning 🚗">
+    Practical transportation and movement coordination:
+    
+    - **Detail transportation options** - Flights, trains, cars, local transit
+    - **Include transfer times** - Realistic time estimates between locations
+    - **Add local transport tips** - Metro cards, taxi apps, driving considerations
+    - **Consider accessibility** - Mobility requirements and constraints
+    - **Plan for contingencies** - Backup transportation options
+    
+    Ensures smooth transitions and realistic timing.
+  </Tab>
+  
+  <Tab title="6. Budget Breakdown 💰">
+    Comprehensive financial planning:
+    
+    - **Itemize major expenses** - Accommodation, activities, transport, food
+    - **Include estimated costs** - Price ranges for each category
+    - **Add budget-saving tips** - How to reduce costs without sacrificing experience
+    - **Note potential hidden costs** - Taxes, fees, tips, service charges
+    - **Suggest money-saving alternatives** - Budget-friendly options
+    
+    Provides financial transparency and planning capability.
+  </Tab>
+</Tabs>
+
+### Presentation Style Guidelines
+
+The instructions specify how to format and present travel plans:
+
+- **Use clear markdown formatting** - Headers, lists, emphasis for structure
+- **Present day-by-day itinerary** - Chronological organization
+- **Include maps when relevant** - Visual location references
+- **Add time estimates for activities** - Duration and scheduling information
+- **Use emojis for better visualization** - Quick visual categorization
+- **Highlight must-do activities** - Prioritize key experiences
+- **Note advance booking requirements** - Flag items needing early reservation
+- **Include local tips and cultural notes** - Insider knowledge and etiquette
+
+## Planner Instructions
+
+The `planner_instructions` define the structured template format for the Travel Planner.
+
+**Source:** `source/instruct_guide/travel_instruction.py:59-103`
+
+### Complete Instructions Text
+
+```python
+planner_instructions = dedent("""\
+    Format the plans in this format:
+
+    # {Destination} Travel Itinerary 🌎
+
+    ## Overview
+    - **Dates**: {dates}
+    - **Group Size**: {size}
+    - **Budget**: {budget}
+    - **Trip Style**: {style}
+
+    ## Accommodation 🏨
+    {Detailed accommodation options with pros and cons}
+
+    ## Daily Itinerary
+
+    ### Day 1
+    {Detailed schedule with times and activities}
+
+    ### Day 2
+    {Detailed schedule with times and activities}
+
+    [Continue for each day...]
+
+    ## Budget Breakdown 💰
+    - Accommodation: {cost}
+    - Activities: {cost}
+    - Transportation: {cost}
+    - Food & Drinks: {cost}
+    - Miscellaneous: {cost}
+
+    ## Important Notes ℹ️
+    {Key information and tips}
+
+    ## Booking Requirements 📋
+    {What needs to be booked in advance}
+
+    ## Local Tips 🗺️
+    {Insider advice and cultural notes}
+
+    ---
+    Created by TravelAgent.sx
+    Last Updated: {current_time}""")
+```
+
+### Template Structure
+
+<ResponseField name="Title" type="markdown h1">
+  `# {Destination} Travel Itinerary 🌎`
+  
+  Main heading with destination name and globe emoji
+</ResponseField>
+
+<ResponseField name="Overview" type="section">
+  Trip metadata including:
+  - **Dates**: Travel period
+  - **Group Size**: Number of travelers
+  - **Budget**: Total or per-person budget
+  - **Trip Style**: Adventure, luxury, cultural, etc.
+</ResponseField>
+
+<ResponseField name="Accommodation" type="section">
+  Detailed accommodation options with pros and cons for each option:
+  - Hotel names and locations
+  - Advantages of each option
+  - Disadvantages or limitations
+  - Pricing information
+</ResponseField>
+
+<ResponseField name="Daily Itinerary" type="section">
+  Day-by-day schedule with subsections for each day:
+  
+  - **Day 1**, **Day 2**, etc. as subsection headers
+  - Detailed schedule with specific times
+  - Activity descriptions
+  - Meal recommendations
+  - Transportation between locations
+  - Estimated duration for each activity
+</ResponseField>
+
+<ResponseField name="Budget Breakdown" type="section">
+  Itemized costs by category:
+  - **Accommodation**: Lodging costs
+  - **Activities**: Entrance fees, tours, experiences
+  - **Transportation**: Flights, trains, local transit, car rental
+  - **Food & Drinks**: Estimated meal costs
+  - **Miscellaneous**: Tips, souvenirs, unexpected expenses
+</ResponseField>
+
+<ResponseField name="Important Notes" type="section">
+  Key information and tips:
+  - Weather considerations
+  - Cultural customs and etiquette
+  - Safety information
+  - Emergency contacts
+  - Travel advisories
+</ResponseField>
+
+<ResponseField name="Booking Requirements" type="section">
+  Items requiring advance booking:
+  - Specific venues or tours needing reservations
+  - Recommended booking timeline
+  - Cancellation policies
+  - Contact information for bookings
+</ResponseField>
+
+<ResponseField name="Local Tips" type="section">
+  Insider advice and cultural notes:
+  - Hidden gems and local favorites
+  - Money-saving strategies
+  - Local etiquette
+  - Transportation tips
+  - Language phrases
+</ResponseField>
+
+<ResponseField name="Footer" type="metadata">
+  Document attribution and timestamp:
+  ```markdown
+  ---
+  Created by TravelAgent.sx
+  Last Updated: {current_time}
+  ```
+</ResponseField>
+
+## Usage in Code
+
+Both instruction sets are imported and used in agent initialization:
+
+<CodeGroup>
+```python Travel Agent
+from instruct_guide.travel_instruction import agent_instructions
+
+travel_agent = Agent(
+    name="Travel Agent",
+    model=gemini_model,
+    tools=[ExaTools(api_key=exa_api_key)],
+    instructions=agent_instructions,  # 6-step planning workflow
+    ...
+)
+```
+
+```python Travel Planner
+from instruct_guide.travel_instruction import planner_instructions
+
+travel_planner = Agent(
+    name="Travel Planner",
+    model=gemini_model,
+    instructions=planner_instructions,  # Structured template format
+    ...
+)
+```
+</CodeGroup>
+
+## Workflow Integration
+
+The two instruction sets work together in a two-stage process:
+
+### Stage 1: Research & Planning (agent_instructions)
+
+```python
+# Travel Agent uses agent_instructions for research
+query = "Plan a trip to Tokyo for 2 people for 5 days"
+agent_response = travel_agent.run(query)
+
+# Output: Researched suggestions following 6-step workflow
+initial_plan = agent_response.content
+```
+
+### Stage 2: Structuring & Formatting (planner_instructions)
+
+```python
+# Travel Planner uses planner_instructions for formatting
+planner_response = travel_planner.run(initial_plan)
+
+# Output: Structured itinerary following template format
+final_itinerary = planner_response.content
+```
+
+## Example Output
+
+When both instruction sets are applied:
+
+```markdown
+# Tokyo Travel Itinerary 🌎
+
+## Overview
+- **Dates**: May 15-20, 2026
+- **Group Size**: 2 travelers
+- **Budget**: $3,000 USD total
+- **Trip Style**: Cultural immersion with modern experiences
+
+## Accommodation 🏨
+
+### Option 1: Hotel Gracery Shinjuku
+**Pros:**
+- Central location in Shinjuku
+- Walking distance to major transit
+- Godzilla statue on rooftop
+
+**Cons:**
+- Can be noisy due to location
+- Smaller room sizes
+
+**Price:** ~$150/night
+
+## Daily Itinerary
+
+### Day 1 - Arrival & Shinjuku Exploration
+- **9:00 AM** - Arrive at Narita Airport
+- **11:30 AM** - Take Narita Express to Shinjuku (90 min, ¥3,200)
+- **1:00 PM** - Check into Hotel Gracery
+- **2:00 PM** - Lunch at Ichiran Ramen (¥1,000)
+- **3:30 PM** - Explore Shinjuku Gyoen Garden (¥500 entry)
+- **6:00 PM** - Dinner at Omoide Yokocho (¥2,500)
+- **8:00 PM** - Visit Robot Restaurant (¥8,000 - book in advance!)
+
+[Additional days...]
+
+## Budget Breakdown 💰
+- Accommodation: $750 (5 nights × $150)
+- Activities: $600
+- Transportation: $400
+- Food & Drinks: $800
+- Miscellaneous: $450
+**Total: $3,000**
+
+## Important Notes ℹ️
+- JR Pass recommended if visiting other cities
+- Pocket WiFi rental at airport ($5/day)
+- Cash is still king in many restaurants
+
+## Booking Requirements 📋
+- Robot Restaurant: Book 2+ weeks in advance
+- TeamLab Borderless: Online tickets required
+- Tsukiji Market tours: Book 1 week ahead
+
+## Local Tips 🗺️
+- Get a Suica or Pasmo card for transit
+- Download Google Translate offline
+- Shoes off when entering traditional spaces
+- Tipping is not customary in Japan
+
+---
+Created by TravelAgent.sx
+Last Updated: May 1, 2026 10:30 AM
+```
+
+## Source Reference
+
+**File:** `source/instruct_guide/travel_instruction.py`
+
+**agent_instructions:** Lines 3-56
+
+**planner_instructions:** Lines 59-103

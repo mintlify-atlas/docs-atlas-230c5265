@@ -1,0 +1,306 @@
+---
+title: 'Legal Examiner'
+description: 'Expert AI legal analyst specializing in in-depth examination of Nigerian case law, extracting key principles and legal reasoning'
+---
+
+## Overview
+
+Legal Examiner is the second agent in the D-Law legal research pipeline. It performs deep analysis of legal resources identified by Legal Scout, extracting key facts, holdings, reasoning, and quotable excerpts for argument building.
+
+## Initialization
+
+```python
+from agno.agent import Agent
+from agno.models.google import Gemini
+from agno.memory.v2.db.sqlite import SqliteMemoryDb
+from agno.memory.v2.memory import Memory
+from agno.storage.sqlite import SqliteStorage
+from textwrap import dedent
+from instruct_guide.legal_instructions import examiner_instructions
+
+legal_examiner = Agent(
+    name="Legal Examiner",
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    markdown=True,
+    description=dedent("""\
+        You are Legal Examiner, an expert AI legal analyst specializing in the in-depth examination of Nigerian case law.
+        Your primary goal is to analyze legal texts, extract key information, and identify the core legal principles and reasoning within judgments.
+    """),
+    instructions=examiner_instructions,
+    show_tool_calls=True,
+    memory=legal_memory,
+    enable_agentic_memory=True,
+    enable_user_memories=True,
+    storage=storage,
+    add_history_to_messages=True,
+    num_history_runs=5,
+)
+```
+
+## Configuration Parameters
+
+<ParamField path="name" type="str" required>
+  Agent identifier. Default: `"Legal Examiner"`
+</ParamField>
+
+<ParamField path="model" type="Gemini" required>
+  Language model for legal analysis. Configured with `Gemini(id="gemini-2.0-flash", api_key=gemini_api_key)`
+  
+  **Source location:** `legal_agent.py:79`
+</ParamField>
+
+<ParamField path="tools" type="list" default="[]">
+  Legal Examiner does not use external tools - it focuses on analyzing resources provided by Legal Scout
+</ParamField>
+
+<ParamField path="markdown" type="bool" default="True">
+  Enable markdown formatting for structured case analysis
+</ParamField>
+
+<ParamField path="description" type="str" required>
+  Agent persona defining expertise in Nigerian case law examination, information extraction, and legal reasoning identification.
+  
+  **Source location:** `legal_agent.py:81-84`
+</ParamField>
+
+<ParamField path="instructions" type="str" required>
+  Detailed analysis workflow imported from `examiner_instructions` in `legal_instructions.py`. Defines 5-step examination process.
+  
+  **Source location:** `legal_agent.py:85`, defined in `legal_instructions.py:27-46`
+</ParamField>
+
+<ParamField path="show_tool_calls" type="bool" default="True">
+  Display any tool invocations during analysis
+</ParamField>
+
+<ParamField path="memory" type="Memory" required>
+  Shared memory system for building consistent understanding across analyses.
+  
+  Configured with:
+  - Model: `Gemini(id="gemini-2.0-flash")`
+  - Database: `SqliteMemoryDb(table_name="legal_memory", db_file="tmp/legal_memory.db")`
+  
+  **Source location:** `legal_agent.py:87`
+</ParamField>
+
+<ParamField path="enable_agentic_memory" type="bool" default="True">
+  Enable agent to autonomously create and retrieve case analysis memories
+</ParamField>
+
+<ParamField path="enable_user_memories" type="bool" default="True">
+  Track user-specific case analysis patterns for personalized context
+</ParamField>
+
+<ParamField path="storage" type="SqliteStorage" required>
+  Session storage for conversation tracking.
+  
+  Configured with: `SqliteStorage(table_name="legal_agent_sessions", db_file="tmp/legal_memory.db")`
+  
+  **Source location:** `legal_agent.py:90`
+</ParamField>
+
+<ParamField path="add_history_to_messages" type="bool" default="True">
+  Include conversation history in agent context
+</ParamField>
+
+<ParamField path="num_history_runs" type="int" default="5">
+  Number of previous conversation runs to include in context
+</ParamField>
+
+## Analysis Process
+
+Legal Examiner follows a 5-step analytical workflow:
+
+### 1. Focus on Argument Relevance
+- Consider potential use in legal arguments related to user's query
+- Identify key legal principles from each case
+- Examine court's reasoning and methodology
+- Compare precedent facts to user's situation
+- Build on previous analyses in the session
+
+### 2. Extract Key Argument Components
+
+For each relevant case, extract:
+
+- **Full citation** - Complete case reference
+- **Key facts** - Facts relevant to user's issue
+- **Legal issue(s)** - Specific questions addressed by the court
+- **Court's holding** - Decision and core reasoning
+- **Dissenting/concurring opinions** - Alternative perspectives
+- **Quotable excerpts** - Clear articulation of legal principles
+
+### 3. Identify Binding and Persuasive Elements
+- Distinguish binding elements (Supreme Court, Court of Appeal)
+- Identify persuasive elements (lower courts, other jurisdictions)
+- Note hierarchy and authority of precedents
+
+### 4. Note Distinguishing Factors
+- Actively look for distinguishable elements
+- Identify factual differences from user's case
+- Note legal differences in context or application
+- Highlight elements that might limit precedent's reach
+
+### 5. Structure for Strategy
+- Organize analysis to highlight key principles
+- Present information ready for Legal Strategist
+- Make potential applications clear
+- Enable efficient argument framework development
+
+## Case Analysis Output
+
+For each analyzed case, Legal Examiner provides:
+
+```markdown
+### Case Name ([Year]) [Report] [Page]
+
+**Citation:** Full citation details
+
+**Key Facts:**
+- Fact 1 relevant to user's issue
+- Fact 2 relevant to user's issue
+- ...
+
+**Legal Issue(s) Addressed:**
+1. Specific legal question 1
+2. Specific legal question 2
+
+**Court's Holding:**
+[Decision and core reasoning]
+
+**Reasoning:**
+[Detailed explanation of court's logic and methodology]
+
+**Quotable Excerpts:**
+> "[Direct quote articulating key legal principle]"
+> 
+> "[Another relevant quote from the judgment]"
+
+**Dissenting/Concurring Opinions:**
+[Alternative perspectives if present]
+
+**Distinguishing Factors:**
+- How this case differs from user's situation
+- Limitations on precedent's application
+
+**Authority Level:**
+[Supreme Court/Court of Appeal/High Court - Binding/Persuasive]
+```
+
+## Usage Example
+
+```python
+import streamlit as st
+from agno.agent import Agent
+from agno.models.google import Gemini
+
+# Initialize shared memory
+legal_memory = Memory(
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    db=SqliteMemoryDb(table_name="legal_memory", db_file="tmp/legal_memory.db"),
+)
+
+storage = SqliteStorage(
+    table_name="legal_agent_sessions",
+    db_file="tmp/legal_memory.db"
+)
+
+# Create Legal Examiner agent
+legal_examiner = Agent(
+    name="Legal Examiner",
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    markdown=True,
+    description=dedent("""\
+        You are Legal Examiner, an expert AI legal analyst...
+    """),
+    instructions=examiner_instructions,
+    show_tool_calls=True,
+    memory=legal_memory,
+    enable_agentic_memory=True,
+    enable_user_memories=True,
+    storage=storage,
+    add_history_to_messages=True,
+    num_history_runs=5,
+)
+
+# Typically used as part of team
+# Legal Examiner analyzes resources found by Legal Scout
+response = legal_examiner.run(scout_findings, user_id=user_email)
+```
+
+## Binding vs. Persuasive Authority
+
+Legal Examiner clearly distinguishes authority levels:
+
+### Binding Authority
+- **Supreme Court decisions** - Binding on all Nigerian courts
+- **Court of Appeal decisions** - Binding on High Courts and lower courts
+
+### Persuasive Authority
+- **High Court decisions** - Persuasive but not binding
+- **Foreign common law jurisdictions** - Persuasive when Nigerian law is silent
+- **Dissenting opinions** - Provide alternative reasoning
+
+```python
+# Examiner identifies and marks authority levels
+if court == "Supreme Court":
+    authority = "Binding on all Nigerian courts"
+elif court == "Court of Appeal":
+    authority = "Binding on High Courts and below"
+else:
+    authority = "Persuasive authority"
+```
+
+## Quotable Excerpts
+
+A key function is extracting quotable excerpts that:
+
+- Clearly articulate legal principles
+- Can be directly cited in legal arguments
+- Support the reasoning in user's case
+- Come from authoritative sources
+
+**Example:**
+```markdown
+**Quotable Excerpts:**
+> "The mens rea required for bribery under Section 98 must be 
+> established beyond reasonable doubt, and circumstantial evidence 
+> alone may be insufficient where intent cannot be clearly inferred."
+> - Supreme Court in [Case Name]
+```
+
+## Integration with Legal Pipeline
+
+Legal Examiner is the second agent in the 4-agent workflow:
+
+1. **Legal Scout** - Locates relevant legal resources →
+2. **Legal Examiner** - Analyzes case law in depth →
+3. **Legal Strategist** - Develops argument frameworks →
+4. **Legal Scribe** - Formats final output
+
+```python
+# Legal Scribe coordinates the team
+legal_scribe = Agent(
+    name="Legal Scribe",
+    team=[legal_scout, legal_examiner, legal_strategist],
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    ...
+)
+
+# Examiner automatically receives Scout's findings
+response = legal_scribe.run(query, user_id=user_email)
+```
+
+## Memory and Context
+
+Legal Examiner builds consistent understanding through:
+
+- **Previous Analyses** - References earlier case examinations
+- **User Context** - Remembers user's case types and focus areas
+- **Cross-Case Connections** - Links related precedents
+- **Argument Evolution** - Tracks developing legal theories
+
+## Source Reference
+
+**File:** `source/legal_agent.py:77-93`
+
+**Instructions:** `source/instruct_guide/legal_instructions.py:27-46`

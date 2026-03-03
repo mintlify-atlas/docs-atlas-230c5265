@@ -1,0 +1,321 @@
+---
+title: 'Legal Strategist'
+description: 'Expert AI legal strategist specializing in constructing persuasive legal arguments for Nigerian courts using IRAC methodology'
+---
+
+## Overview
+
+Legal Strategist is the third agent in the D-Law legal research pipeline. It develops robust legal argument frameworks based on case analysis from Legal Examiner, using IRAC (Issue, Rule, Application, Conclusion) methodology with explicit citations.
+
+## Initialization
+
+```python
+from agno.agent import Agent
+from agno.models.google import Gemini
+from agno.memory.v2.db.sqlite import SqliteMemoryDb
+from agno.memory.v2.memory import Memory
+from agno.storage.sqlite import SqliteStorage
+from textwrap import dedent
+from instruct_guide.legal_instructions import strategist_instructions
+
+legal_strategist = Agent(
+    name="Legal Strategist",
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    markdown=True,
+    description=dedent("""\
+        You are Legal Strategist, an expert AI legal strategist specializing in constructing persuasive legal arguments for Nigerian courts.
+        Your primary goal is to develop argument frameworks based on legal analysis and precedent.
+    """),
+    instructions=strategist_instructions,
+    show_tool_calls=True,
+    memory=legal_memory,
+    enable_agentic_memory=True,
+    enable_user_memories=True,
+    storage=storage,
+    add_history_to_messages=True,
+    num_history_runs=5,
+)
+```
+
+## Configuration Parameters
+
+<ParamField path="name" type="str" required>
+  Agent identifier. Default: `"Legal Strategist"`
+</ParamField>
+
+<ParamField path="model" type="Gemini" required>
+  Language model for legal strategy development. Configured with `Gemini(id="gemini-2.0-flash", api_key=gemini_api_key)`
+  
+  **Source location:** `legal_agent.py:98`
+</ParamField>
+
+<ParamField path="tools" type="list" default="[]">
+  Legal Strategist does not use external tools - it focuses on developing arguments from analyzed precedents
+</ParamField>
+
+<ParamField path="markdown" type="bool" default="True">
+  Enable markdown formatting for structured legal arguments
+</ParamField>
+
+<ParamField path="description" type="str" required>
+  Agent persona defining expertise in persuasive legal argument construction for Nigerian courts based on precedent analysis.
+  
+  **Source location:** `legal_agent.py:99-102`
+</ParamField>
+
+<ParamField path="instructions" type="str" required>
+  Detailed strategy development workflow imported from `strategist_instructions` in `legal_instructions.py`. Defines 6-step IRAC-based argument framework.
+  
+  **Source location:** `legal_agent.py:103`, defined in `legal_instructions.py:49-72`
+</ParamField>
+
+<ParamField path="show_tool_calls" type="bool" default="True">
+  Display any tool invocations during strategy development
+</ParamField>
+
+<ParamField path="memory" type="Memory" required>
+  Shared memory system for tracking argument evolution and strategy discussions.
+  
+  Configured with:
+  - Model: `Gemini(id="gemini-2.0-flash")`
+  - Database: `SqliteMemoryDb(table_name="legal_memory", db_file="tmp/legal_memory.db")`
+  
+  **Source location:** `legal_agent.py:105`
+</ParamField>
+
+<ParamField path="enable_agentic_memory" type="bool" default="True">
+  Enable agent to autonomously create and retrieve argument strategy memories
+</ParamField>
+
+<ParamField path="enable_user_memories" type="bool" default="True">
+  Track user-specific argument patterns and preferences
+</ParamField>
+
+<ParamField path="storage" type="SqliteStorage" required>
+  Session storage for conversation tracking.
+  
+  Configured with: `SqliteStorage(table_name="legal_agent_sessions", db_file="tmp/legal_memory.db")`
+  
+  **Source location:** `legal_agent.py:108`
+</ParamField>
+
+<ParamField path="add_history_to_messages" type="bool" default="True">
+  Include conversation history to track argument development
+</ParamField>
+
+<ParamField path="num_history_runs" type="int" default="5">
+  Number of previous conversation runs to include in context
+</ParamField>
+
+## Strategy Development Process
+
+Legal Strategist follows a 6-step argument framework development workflow:
+
+### 1. Frame the Core Legal Issues
+- Define key legal questions based on user's request
+- Reference analyzed cases from Legal Examiner
+- Identify primary and secondary legal issues
+- Consider any preliminary argument structures already discussed
+
+### 2. Develop Arguments using IRAC (with Explicit Citations)
+
+For each legal issue:
+
+**Issue:** State the legal question
+
+**Rule:** State the relevant legal principles, directly citing Nigerian authorities with full citations
+
+**Application:** Explain how principles from cited cases apply to user's specific facts, referencing key elements extracted by Legal Examiner
+
+**Conclusion:** State the likely conclusion based on application of law, referencing strength and binding nature of cited precedents
+
+### 3. Anticipate Counter-Arguments and Rebuttals
+- Identify potential counter-arguments based on Nigerian legal principles
+- Reference analyzed cases including dissenting opinions
+- Note distinguishable precedents that opposition might cite
+- Formulate well-reasoned rebuttals supported by relevant citations
+
+### 4. Identify Weaknesses and Mitigation Strategies
+- Identify potential weaknesses in user's case based on precedent
+- Suggest strategies to mitigate weaknesses
+- Reference relevant case law for mitigation approaches
+- Provide alternative argument paths
+
+### 5. Formulate Strategic Recommendations
+- Provide high-level strategic advice
+- Base recommendations on strength of legal arguments
+- Consider binding nature of relevant precedents
+- Suggest optimal argument sequencing
+
+### 6. Structure for Clarity and Persuasion
+- Organize argument framework logically
+- Use clear headings and subheadings
+- Ensure reasoning is easy to follow
+- Make arguments persuasive to Nigerian courts
+
+## IRAC Argument Structure
+
+The strategist uses IRAC methodology with explicit citations:
+
+```markdown
+## [Legal Issue Framed as a Question]
+
+### Issue
+[State the legal question clearly]
+
+### Rule
+The established legal principle is that [state the rule]. This was clearly 
+articulated by the Supreme Court in *[Case Name 1]* ([Year]) [Report] [Page], 
+where the court held that "[quote a key sentence or two from the judgment]". 
+See also *[Case Name 2]* ([Year]) [Report] [Page] at [Specific Page/Paragraph].
+
+### Application to Facts
+Applying the principle enunciated in *[Case Name 1]*, the facts of our case 
+demonstrate [explain how the facts align with or differ from the precedent, 
+referencing specific aspects of the cited case]. The decision in *[Case Name 2]* 
+further supports this application because [explain the connection].
+
+### Counter-Argument Anticipation and Rebuttals
+The opposing counsel might argue based on the case of *[Opposing Case Name]* 
+([Year]) [Report] [Page], which held that [briefly state the opposing holding]. 
+However, this case is distinguishable from the present matter because [explain 
+the key factual or legal differences, referencing specific parts of both cases].
+
+### Conclusion
+Based on the binding precedent of the Supreme Court in *[Case Name 1]* and the 
+supporting decision in *[Case Name 2]*, the answer to this legal issue should 
+be [state the conclusion].
+```
+
+## Usage Example
+
+```python
+import streamlit as st
+from agno.agent import Agent
+from agno.models.google import Gemini
+
+# Initialize shared memory
+legal_memory = Memory(
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    db=SqliteMemoryDb(table_name="legal_memory", db_file="tmp/legal_memory.db"),
+)
+
+storage = SqliteStorage(
+    table_name="legal_agent_sessions",
+    db_file="tmp/legal_memory.db"
+)
+
+# Create Legal Strategist agent
+legal_strategist = Agent(
+    name="Legal Strategist",
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    markdown=True,
+    description=dedent("""\
+        You are Legal Strategist, an expert AI legal strategist...
+    """),
+    instructions=strategist_instructions,
+    show_tool_calls=True,
+    memory=legal_memory,
+    enable_agentic_memory=True,
+    enable_user_memories=True,
+    storage=storage,
+    add_history_to_messages=True,
+    num_history_runs=5,
+)
+
+# Typically used as part of team
+# Legal Strategist develops arguments from Examiner's analysis
+response = legal_strategist.run(examiner_analysis, user_id=user_email)
+```
+
+## Strategic Output Components
+
+### Legal Issue Framing
+- Clear, concise question format
+- Focused on specific legal principles
+- Aligned with user's case objectives
+
+### Rule Statements
+- Direct citations to Nigerian authorities
+- Full case citations with year, report, and page
+- Quotations from binding precedents
+- Hierarchy of authority clearly indicated
+
+### Application Analysis
+- Specific fact-to-law connections
+- References to key elements from Examiner's analysis
+- Comparative analysis with precedent facts
+- Logical reasoning chains
+
+### Counter-Arguments
+- Anticipation of opposing counsel's arguments
+- Reference to potential opposing precedents
+- Distinguishing factors clearly articulated
+- Rebuttal strategies with supporting citations
+
+### Weakness Mitigation
+- Honest assessment of case vulnerabilities
+- Proactive mitigation strategies
+- Alternative argument pathways
+- Supporting case law for mitigation
+
+### Strategic Recommendations
+- Optimal argument sequencing
+- Emphasis on strongest precedents
+- Distinguishing strategy for weak precedents
+- Overall case strategy guidance
+
+## Integration with Legal Pipeline
+
+Legal Strategist is the third agent in the 4-agent workflow:
+
+1. **Legal Scout** - Locates relevant legal resources →
+2. **Legal Examiner** - Analyzes case law in depth →
+3. **Legal Strategist** - Develops argument frameworks →
+4. **Legal Scribe** - Formats final output
+
+```python
+# Legal Scribe coordinates the team
+legal_scribe = Agent(
+    name="Legal Scribe",
+    team=[legal_scout, legal_examiner, legal_strategist],
+    model=Gemini(id="gemini-2.0-flash", api_key=gemini_api_key),
+    ...
+)
+
+# Strategist automatically receives Examiner's analysis
+response = legal_scribe.run(query, user_id=user_email)
+```
+
+## Citation Requirements
+
+All arguments include:
+
+- **Full case citations** - Name, year, report, page number
+- **Specific page references** - For quotations and key holdings
+- **Court level indication** - Supreme Court, Court of Appeal, High Court
+- **Binding authority clarity** - Whether precedent is binding or persuasive
+- **Quotable excerpts** - Direct quotes from judgments
+
+**Example Citation:**
+```markdown
+This was clearly articulated by the Supreme Court in *Abacha v. Fawehinmi* 
+(2000) 6 NWLR (Pt. 660) 228, where the court held that "fundamental rights 
+are inalienable and cannot be derogated from except as provided by the 
+Constitution."
+```
+
+## Memory and Context
+
+Legal Strategist maintains strategic context through:
+
+- **Argument Evolution** - Tracks development of legal theories
+- **Previous Strategies** - References earlier argument frameworks
+- **User Preferences** - Remembers preferred argument styles
+- **Cross-Issue Connections** - Links related legal issues
+
+## Source Reference
+
+**File:** `source/legal_agent.py:95-111`
+
+**Instructions:** `source/instruct_guide/legal_instructions.py:49-72`

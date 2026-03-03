@@ -1,0 +1,247 @@
+---
+title: 'Travel Planner'
+description: 'Meticulous travel itinerary architect that transforms travel suggestions into highly structured, day-by-day itineraries'
+---
+
+## Overview
+
+The Travel Planner is a specialized agent that refines initial travel suggestions into comprehensive, structured itineraries. It excels at adding practical details such as estimated times, transportation options, booking requirements, and local tips.
+
+## Initialization
+
+```python
+from agno.agent import Agent
+from agno.models.google import Gemini
+from instruct_guide.travel_instruction import planner_instructions
+
+travel_planner = Agent(
+    name="Travel Planner",
+    description="You are Travel Plan Maestro, a meticulous travel itinerary architect. 🗺️ Your expertise lies in taking initial travel suggestions and transforming them into highly structured, day-by-day itineraries. You excel at adding practical details such as estimated times, transportation options, booking requirements, and local tips to ensure a smooth and well-organized travel experience.",
+    model=gemini_model,
+    instructions=planner_instructions,
+    add_datetime_to_instructions=True,
+    show_tool_calls=True,
+    markdown=True,
+)
+```
+
+## Configuration Parameters
+
+<ParamField path="name" type="str" required>
+  Agent identifier. Default: `"Travel Planner"`
+</ParamField>
+
+<ParamField path="model" type="Gemini" required>
+  The language model used for itinerary structuring. Configured with `Gemini(id="gemini-2.5-pro-exp-03-25", api_key=google_api_key)`
+  
+  **Source location:** `travel_agent.py:62`
+</ParamField>
+
+<ParamField path="description" type="str" required>
+  Agent persona defining the Travel Plan Maestro role. Emphasizes transformation of suggestions into structured itineraries with practical details.
+  
+  **Source location:** `travel_agent.py:61`
+</ParamField>
+
+<ParamField path="instructions" type="str" required>
+  Formatting instructions imported from `planner_instructions` in `travel_instruction.py`. Defines the comprehensive itinerary template structure.
+  
+  **Source location:** `travel_agent.py:63`, defined in `travel_instruction.py:59-103`
+</ParamField>
+
+<ParamField path="add_datetime_to_instructions" type="bool" default="True">
+  Automatically includes current timestamp in itinerary metadata
+</ParamField>
+
+<ParamField path="show_tool_calls" type="bool" default="True">
+  Display any tool invocations during itinerary refinement
+</ParamField>
+
+<ParamField path="markdown" type="bool" default="True">
+  Enable markdown formatting for rich, structured itinerary output
+</ParamField>
+
+<ParamField path="tools" type="list" default="[]">
+  The Travel Planner does not use external tools - it focuses on structuring and formatting existing information
+</ParamField>
+
+## Core Capabilities
+
+The Travel Planner specializes in:
+
+- **Itinerary Structuring** - Converting freeform suggestions into organized day-by-day schedules
+- **Time Management** - Adding realistic time estimates and scheduling
+- **Transportation Details** - Specifying transit options and transfer times
+- **Booking Coordination** - Identifying advance booking requirements
+- **Local Intelligence** - Incorporating insider tips and cultural notes
+- **Budget Organization** - Breaking down costs by category
+- **Practical Details** - Including contact info, addresses, operating hours
+
+## Itinerary Template Structure
+
+The Travel Planner formats all plans using this comprehensive template:
+
+```markdown
+# {Destination} Travel Itinerary 🌎
+
+## Overview
+- **Dates**: {dates}
+- **Group Size**: {size}
+- **Budget**: {budget}
+- **Trip Style**: {style}
+
+## Accommodation 🏨
+{Detailed accommodation options with pros and cons}
+
+## Daily Itinerary
+
+### Day 1
+{Detailed schedule with times and activities}
+
+### Day 2
+{Detailed schedule with times and activities}
+
+[Continue for each day...]
+
+## Budget Breakdown 💰
+- Accommodation: {cost}
+- Activities: {cost}
+- Transportation: {cost}
+- Food & Drinks: {cost}
+- Miscellaneous: {cost}
+
+## Important Notes ℹ️
+{Key information and tips}
+
+## Booking Requirements 📋
+{What needs to be booked in advance}
+
+## Local Tips 🗺️
+{Insider advice and cultural notes}
+
+---
+Created by TravelAgent.sx
+Last Updated: {current_time}
+```
+
+## Usage Example
+
+```python
+import streamlit as st
+from agno.agent import Agent
+from agno.models.google import Gemini
+from instruct_guide.travel_instruction import planner_instructions
+
+# Initialize the Travel Planner
+gemini_model = Gemini(id="gemini-2.5-pro-exp-03-25", api_key=google_api_key)
+
+travel_planner = Agent(
+    name="Travel Planner",
+    description="You are Travel Plan Maestro, a meticulous travel itinerary architect. 🗺️",
+    model=gemini_model,
+    instructions=planner_instructions,
+    add_datetime_to_instructions=True,
+    show_tool_calls=True,
+    markdown=True,
+)
+
+# Refine initial travel suggestions
+initial_plan = travel_agent.run(query).content
+refined_itinerary = travel_planner.run(initial_plan)
+
+print(refined_itinerary.content)
+```
+
+## Two-Stage Workflow
+
+The Travel Planner is designed to work as the second stage in a two-agent workflow:
+
+<CodeGroup>
+```python Stage 1: Research & Suggestions
+# Travel Agent conducts research and generates suggestions
+query = f"Plan a trip to {location} for {num_travelers} people for {duration}."
+agent_response = travel_agent.run(query)
+initial_suggestions = agent_response.content
+```
+
+```python Stage 2: Structuring & Refinement
+# Travel Planner structures the suggestions into detailed itinerary
+planner_response = travel_planner.run(initial_suggestions)
+final_itinerary = planner_response.content
+```
+</CodeGroup>
+
+## Output Sections
+
+The refined itinerary includes:
+
+### Overview Section
+- Trip dates and duration
+- Group size and composition
+- Total budget
+- Trip style (adventure, luxury, cultural, etc.)
+
+### Accommodation Section 🏨
+- Detailed hotel/rental options
+- Pros and cons of each option
+- Location advantages
+- Amenities and facilities
+
+### Daily Itinerary
+- Hour-by-hour schedule
+- Activity descriptions
+- Travel time between locations
+- Meal recommendations
+- Rest periods
+
+### Budget Breakdown 💰
+- Itemized costs by category
+- Accommodation expenses
+- Activity and entrance fees
+- Transportation costs
+- Food and beverage estimates
+- Miscellaneous expenses
+
+### Important Notes ℹ️
+- Weather considerations
+- Cultural customs
+- Safety tips
+- Emergency contacts
+
+### Booking Requirements 📋
+- Items requiring advance booking
+- Recommended booking timeline
+- Cancellation policies
+
+### Local Tips 🗺️
+- Insider recommendations
+- Hidden gems
+- Local etiquette
+- Money-saving strategies
+
+## Integration Pattern
+
+```python
+# Complete travel planning workflow
+if st.button("Generate Travel Plan"):
+    with st.spinner(f"Generating travel plan for {location}..."):
+        # Stage 1: Research
+        query = f"Plan a trip to {location} for {num_travelers} people for {duration}."
+        agent_response = travel_agent.run(query)
+        
+        st.subheader("Initial Travel Plan:")
+        st.markdown(agent_response.content)
+        
+        # Stage 2: Refinement
+        st.spinner("Now refining the plan with the travel planner...")
+        planner_response = travel_planner.run(agent_response.content)
+        
+        st.subheader("Refined Travel Plan:")
+        st.markdown(planner_response.content)
+```
+
+## Source Reference
+
+**File:** `source/travel_agent.py:59-67`
+
+**Instructions:** `source/instruct_guide/travel_instruction.py:59-103`

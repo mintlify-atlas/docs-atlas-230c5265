@@ -1,0 +1,318 @@
+---
+title: How Travel Agent Works
+description: Understanding the two-agent system, workflow, and EXA API integration
+---
+
+## Two-Agent Architecture
+
+Travel Agent uses a sequential two-agent system where each agent has a specialized role:
+
+<CardGroup cols={2}>
+  <Card title="Travel Agent" icon="compass">
+    **Research & Discovery**
+    
+    Uses EXA tools to gather real-time information and create comprehensive initial travel plans
+  </Card>
+  
+  <Card title="Travel Planner" icon="calendar-days">
+    **Structure & Refinement**
+    
+    Transforms initial plans into detailed, day-by-day itineraries with timing and logistics
+  </Card>
+</CardGroup>
+
+## Agent Workflow
+
+### Phase 1: Research and Initial Planning
+
+The **Travel Agent** receives the user's query and follows a structured approach:
+
+<Steps>
+  <Step title="Initial Assessment">
+    - Analyzes group size and dynamics
+    - Notes specific dates and duration
+    - Considers budget constraints
+    - Identifies special requirements
+    - Accounts for seasonal factors
+  </Step>
+  
+  <Step title="Destination Research">
+    - Uses EXA to find current information
+    - Verifies operating hours and availability
+    - Checks local events and festivals
+    - Researches weather patterns
+    - Identifies potential challenges
+  </Step>
+  
+  <Step title="Accommodation Planning">
+    - Selects locations near key activities
+    - Considers group size and preferences
+    - Verifies amenities and facilities
+    - Includes backup options
+    - Checks cancellation policies
+  </Step>
+  
+  <Step title="Activity Curation">
+    - Balances various interests
+    - Includes local experiences
+    - Considers travel time between venues
+    - Adds flexible backup options
+    - Notes booking requirements
+  </Step>
+  
+  <Step title="Logistics Planning">
+    - Details transportation options
+    - Includes transfer times
+    - Adds local transport tips
+    - Considers accessibility
+    - Plans for contingencies
+  </Step>
+  
+  <Step title="Budget Breakdown">
+    - Itemizes major expenses
+    - Includes estimated costs
+    - Adds budget-saving tips
+    - Notes potential hidden costs
+    - Suggests money-saving alternatives
+  </Step>
+</Steps>
+
+### Phase 2: Refinement and Structuring
+
+The **Travel Planner** receives the Travel Agent's output and refines it:
+
+<Steps>
+  <Step title="Format Analysis">
+    Reviews the initial plan and extracts key information
+  </Step>
+  
+  <Step title="Structure Creation">
+    Organizes content into a standardized format with overview, daily itinerary, and breakdowns
+  </Step>
+  
+  <Step title="Detail Enhancement">
+    Adds specific times, transportation options, booking requirements, and local tips
+  </Step>
+  
+  <Step title="Final Formatting">
+    Produces a polished, markdown-formatted itinerary ready for presentation
+  </Step>
+</Steps>
+
+## Complete Workflow Diagram
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant UI as Streamlit UI
+    participant TA as Travel Agent
+    participant EXA as EXA API
+    participant TP as Travel Planner
+    
+    User->>UI: Enter destination, duration, budget, travelers
+    UI->>TA: Send travel query
+    TA->>EXA: Search for destinations
+    EXA-->>TA: Return search results
+    TA->>EXA: Search for accommodations
+    EXA-->>TA: Return accommodation data
+    TA->>EXA: Search for activities
+    EXA-->>TA: Return activity options
+    TA->>UI: Return initial travel plan
+    UI->>TP: Send initial plan for refinement
+    TP->>TP: Structure and format itinerary
+    TP->>UI: Return refined itinerary
+    UI->>User: Display final travel plan
+```
+
+## EXA API Integration
+
+### What is EXA?
+
+EXA is a neural search API that provides high-quality, real-time web search results. Unlike traditional search engines, EXA is optimized for AI applications and returns structured, contextually relevant information.
+
+### How Travel Agent Uses EXA
+
+The Travel Agent integrates EXA through the `ExaTools` from the Agno framework:
+
+<CodeGroup>
+```python travel_agent.py
+from agno.tools.exa import ExaTools
+
+travel_agent = Agent(
+    name="Travel Agent",
+    model=gemini_model,
+    tools=[ExaTools(api_key=exa_api_key)],
+    # ... other configuration
+)
+```
+</CodeGroup>
+
+### EXA Search Capabilities
+
+The Travel Agent uses EXA to:
+
+<CardGroup cols={2}>
+  <Card title="Real-Time Information" icon="clock">
+    Fetch current operating hours, prices, and availability for attractions and accommodations
+  </Card>
+  
+  <Card title="Event Discovery" icon="calendar-star">
+    Find local festivals, events, and seasonal activities happening during the travel dates
+  </Card>
+  
+  <Card title="Local Insights" icon="map-location-dot">
+    Discover hidden gems, local restaurants, and authentic cultural experiences
+  </Card>
+  
+  <Card title="Weather & Conditions" icon="cloud-sun">
+    Research weather patterns and seasonal considerations for the destination
+  </Card>
+</CardGroup>
+
+### Benefits of EXA Integration
+
+<AccordionGroup>
+  <Accordion title="Up-to-Date Information">
+    EXA searches the web in real-time, ensuring recommendations reflect current conditions, not outdated information from training data.
+  </Accordion>
+  
+  <Accordion title="Contextual Relevance">
+    EXA's neural search understands context, returning results specifically relevant to travel planning rather than generic search results.
+  </Accordion>
+  
+  <Accordion title="Structured Data">
+    EXA returns information in a format that's easy for the AI agent to parse and incorporate into itineraries.
+  </Accordion>
+  
+  <Accordion title="Quality Filtering">
+    EXA prioritizes high-quality, authoritative sources, reducing the need for manual verification.
+  </Accordion>
+</AccordionGroup>
+
+## Agent Communication Flow
+
+The two agents communicate through a simple handoff mechanism:
+
+<CodeGroup>
+```python Agent Execution
+# Step 1: Travel Agent generates initial plan
+query = f"Plan a trip to {location} for {num_travelers} people for {duration}."
+agent_response = travel_agent.run(query)
+response_content = agent_response.content
+
+# Step 2: Travel Planner refines the plan
+planner_response = travel_planner.run(response_content)
+final_itinerary = planner_response.content
+```
+</CodeGroup>
+
+<Info>
+The Travel Agent's output serves as the complete input for the Travel Planner. This ensures all research and recommendations are preserved while adding structure and detail.
+</Info>
+
+## Model Configuration
+
+Both agents use Google's Gemini model with specific configurations:
+
+<CodeGroup>
+```python Model Setup
+from agno.models.google import Gemini
+
+gemini_model = Gemini(
+    id="gemini-2.5-pro-exp-03-25",
+    api_key=google_api_key
+)
+```
+
+```python Agent Configuration
+travel_agent = Agent(
+    name="Travel Agent",
+    model=gemini_model,
+    tools=[ExaTools(api_key=exa_api_key)],
+    markdown=True,
+    add_datetime_to_instructions=True,
+    show_tool_calls=True,
+    # ... description and instructions
+)
+
+travel_planner = Agent(
+    name="Travel Planner",
+    model=gemini_model,
+    markdown=True,
+    add_datetime_to_instructions=True,
+    show_tool_calls=True,
+    # ... description and instructions
+)
+```
+</CodeGroup>
+
+### Key Configuration Options
+
+- **`markdown=True`**: Enables markdown formatting in agent responses
+- **`add_datetime_to_instructions=True`**: Automatically adds current date/time to agent instructions for time-aware planning
+- **`show_tool_calls=True`**: Makes tool usage visible for debugging and transparency
+
+## Error Handling
+
+The system includes safeguards for common issues:
+
+<CodeGroup>
+```python Validation Checks
+if not google_api_key or not exa_api_key:
+    st.warning("Please enter both Gemini and EXA API keys in the sidebar.")
+elif not location:
+    st.warning("Please enter a location for your trip.")
+elif not budget:
+    st.warning("Please enter a budget for your trip.")
+```
+
+```python Exception Handling
+try:
+    query = f"Plan a trip to {location}..."
+    agent_response = travel_agent.run(query)
+    planner_response = travel_planner.run(response_content)
+except Exception as e:
+    st.error(f"An error occurred: {e}")
+```
+</CodeGroup>
+
+<Note>
+The system validates API keys and user inputs before initiating the planning process to provide clear feedback and prevent unnecessary API calls.
+</Note>
+
+## Performance Considerations
+
+### Processing Time
+
+The two-agent system runs sequentially, which means:
+- **Travel Agent**: 30-60 seconds (includes multiple EXA API calls)
+- **Travel Planner**: 20-40 seconds (formatting and structuring)
+- **Total**: Approximately 1-2 minutes for complete itinerary
+
+### Loading States
+
+The UI provides user feedback during processing:
+
+<CodeGroup>
+```python Spinner Feedback
+with st.spinner(f"Generating a travel plan for {num_travelers} traveler(s)..."):
+    agent_response = travel_agent.run(query)
+    st.subheader("Initial Travel Plan:")
+    st.markdown(response_content)
+    
+    st.spinner("Now refining the plan with the travel planner...")
+    planner_response = travel_planner.run(response_content)
+```
+</CodeGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Agent Details" icon="robot" href="/travel-agent/agents">
+    Learn about each agent's specific roles and instructions
+  </Card>
+  
+  <Card title="Usage Guide" icon="code" href="/travel-agent/usage">
+    Implement the Travel Agent in your application
+  </Card>
+</CardGroup>
